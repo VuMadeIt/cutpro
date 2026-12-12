@@ -594,25 +594,27 @@ function drawTextOrCaptionClip(
     displayText = displayText.slice(0, chars);
   }
 
-  // Word-level Hormozi / Karaoke highlight rendering
+  // Word-level Hormozi / Karaoke highlight rendering (single-line captions)
   const rawWordsJoined = td.words?.map((w) => w.word).join(' ').trim();
   const hasSyncedWords =
     Boolean(td.words && td.words.length > 0 && rawWordsJoined === td.text.trim());
   const effectiveWords = hasSyncedWords
     ? td.words!
-    : td.text
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean)
-        .map((word, idx, arr) => {
-          const step = clip.duration / Math.max(1, arr.length);
-          return {
-            id: `w-${idx}`,
-            word,
-            start: clip.startTime + idx * step,
-            end: clip.startTime + (idx + 1) * step,
-          };
-        });
+    : td.text.includes('\n')
+      ? []
+      : td.text
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((word, idx, arr) => {
+            const step = clip.duration / Math.max(1, arr.length);
+            return {
+              id: `w-${idx}`,
+              word,
+              start: clip.startTime + idx * step,
+              end: clip.startTime + (idx + 1) * step,
+            };
+          });
 
   if (effectiveWords.length > 0 && (td.animation === 'hormozi' || td.animation === 'karaoke')) {
     const tokens = effectiveWords.map((wd) => ({
