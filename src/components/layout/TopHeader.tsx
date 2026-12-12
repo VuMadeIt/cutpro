@@ -103,20 +103,20 @@ export function TopHeader({ onLoadDemo }: TopHeaderProps) {
   return (
     <header className="h-12 shrink-0 bg-[#101016]/95 backdrop-blur-md border-b border-white/[0.06] px-3.5 flex items-center justify-between gap-2 text-xs">
       {/* Left: Brand + Project Name + File IO */}
-      <div className="flex items-center gap-2 min-w-0">
+      <div className="flex items-center gap-2 min-w-0 flex-1">
         <div className="flex items-center gap-2 shrink-0">
           <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#00e5ff] via-[#38bdf8] to-[#6366f1] flex items-center justify-center text-[#09090d] font-black shadow-[0_2px_12px_rgba(0,229,255,0.28)]">
             <Scissors className="w-3.5 h-3.5 stroke-[2.6]" />
           </div>
-          <span className="font-bold tracking-tight text-sm text-white">CutPro</span>
-          <span className="px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider rounded-md bg-[#00e5ff]/12 text-[#00e5ff] border border-[#00e5ff]/25">
+          <span className="hidden sm:inline font-bold tracking-tight text-sm text-white">CutPro</span>
+          <span className="hidden sm:inline-flex px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider rounded-md bg-[#00e5ff]/12 text-[#00e5ff] border border-[#00e5ff]/25">
             Studio
           </span>
         </div>
 
         <div className="h-4 w-px bg-white/[0.08] shrink-0" />
 
-        <div className="flex items-center gap-1.5 min-w-0 overflow-x-auto">
+        <div className="flex items-center gap-1.5 min-w-[88px] flex-1 overflow-x-auto">
         <input
           aria-label="Project Name"
           type="text"
