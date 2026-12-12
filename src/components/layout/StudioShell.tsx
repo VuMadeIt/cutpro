@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { TopHeader } from '@/components/layout/TopHeader';
 import { LeftNavRail } from '@/components/layout/LeftNavRail';
 import { ShortcutsModal } from '@/components/modals/ShortcutsModal';
@@ -34,6 +34,7 @@ export function StudioShell({
 
   const [timelineHeight, setTimelineHeight] = useState(290);
   const [draggingDivider, setDraggingDivider] = useState(false);
+  const lastSavedJsonRef = useRef<string>('');
 
   // Restore saved project from IndexedDB on first mount
   useEffect(() => {
@@ -41,6 +42,7 @@ export function StudioShell({
     loadProjectFromIndexedDB().then((snap) => {
       if (!cancelled && snap && snap.settings && Array.isArray(snap.tracks)) {
         loadSnapshot(snap);
+        lastSavedJsonRef.current = JSON.stringify(snap);
       }
     });
     return () => {
@@ -48,10 +50,14 @@ export function StudioShell({
     };
   }, [loadSnapshot]);
 
-  // Auto-save every 8 seconds so edits (including empty projects) persist
+  // Auto-save every 8 seconds only when tab is active and snapshot changed
   useEffect(() => {
     const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       const snap = getSnapshot();
+      const serialized = JSON.stringify(snap);
+      if (serialized === lastSavedJsonRef.current) return;
+      lastSavedJsonRef.current = serialized;
       void saveProjectToIndexedDB(snap);
     }, 8000);
     return () => clearInterval(timer);
