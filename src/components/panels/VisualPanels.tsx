@@ -198,8 +198,15 @@ export function FiltersPanel() {
 
 export function StickersPanel() {
   const playhead = useEditorStore((s) => s.playhead);
+  const tracks = useEditorStore((s) => s.tracks);
   const addClip = useEditorStore((s) => s.addClip);
   const setToast = useEditorStore((s) => s.setToast);
+
+  const overlayTrackId =
+    tracks.find((t) => t.id === 'track_overlay_1')?.id ??
+    tracks.find((t) => t.type === 'video' && !t.isMain)?.id ??
+    tracks.find((t) => t.type === 'video')?.id ??
+    'track_overlay_1';
 
   return (
     <div className="flex-1 overflow-y-auto p-2.5 grid grid-cols-2 gap-2 content-start">
@@ -209,7 +216,7 @@ export function StickersPanel() {
           type="button"
           onClick={() => {
             const stickerClip = createClip({
-              trackId: 'track-v2',
+              trackId: overlayTrackId,
               type: 'sticker',
               name: st.label,
               startTime: playhead,
