@@ -6,26 +6,21 @@ import { useEditorStore } from '@/store/editorStore';
 import {
   LUT_PRESETS,
   STICKER_PRESETS,
-  TRANSITION_PRESETS,
-  VIDEO_EFFECT_PRESETS,
+  TRANSITIONS_CATALOG,
+  VIDEO_EFFECTS_CATALOG,
 } from '@/lib/visualPresets';
-import { createDefaultClip } from '@/lib/defaults';
+import { createClip } from '@/lib/defaults';
 
 function useTargetVideoClip() {
   const clips = useEditorStore((s) => s.clips);
   const selectedClipIds = useEditorStore((s) => s.selectedClipIds);
   const playhead = useEditorStore((s) => s.playhead);
 
-  const selected = clips.find(
-    (c) => c.id === selectedClipIds[0] && (c.type === 'video' || c.type === 'image')
-  );
+  const selected = clips.find((c) => c.id === selectedClipIds[0] && c.type === 'video');
   if (selected) return selected;
 
   return clips.find(
-    (c) =>
-      (c.type === 'video' || c.type === 'image') &&
-      playhead >= c.startTime &&
-      playhead < c.startTime + c.duration
+    (c) => c.type === 'video' && playhead >= c.startTime && playhead < c.startTime + c.duration
   );
 }
 
@@ -35,8 +30,8 @@ export function EffectsPanel() {
   const addClipEffect = useEditorStore((s) => s.addClipEffect);
   const setToast = useEditorStore((s) => s.setToast);
 
-  const categories = ['All', 'Trending', 'Glitch', 'Retro', 'Lens', 'Light', 'Split'];
-  const filtered = VIDEO_EFFECT_PRESETS.filter((fx) => cat === 'All' || fx.category === cat);
+  const categories = ['All', 'Trending', 'Retro', 'Lens', 'Distort', 'Color'];
+  const filtered = VIDEO_EFFECTS_CATALOG.filter((fx) => cat === 'All' || fx.category === cat);
 
   return (
     <div className="flex-1 flex flex-col min-h-0">
@@ -65,13 +60,7 @@ export function EffectsPanel() {
                 setToast('Select a video clip on the timeline first');
                 return;
               }
-              addClipEffect(targetClip.id, {
-                id: `fx-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-                type: fx.type,
-                intensity: 65,
-                speed: 50,
-                enabled: true,
-              });
+              addClipEffect(targetClip.id, fx.type);
               setToast(`Applied ${fx.name} effect to ${targetClip.name}`);
             }}
             className="group rounded-lg bg-[#1b1b24] hover:bg-[#232332] border border-[#2a2a38] hover:border-[#00e5ff] overflow-hidden text-left transition-colors cursor-pointer"
@@ -147,7 +136,7 @@ export function TransitionsPanel() {
       </div>
 
       <div className="flex-1 overflow-y-auto p-2.5 grid grid-cols-2 gap-2 content-start">
-        {TRANSITION_PRESETS.map((tr) => (
+        {TRANSITIONS_CATALOG.map((tr) => (
           <button
             key={tr.type}
             type="button"
@@ -196,12 +185,7 @@ export function FiltersPanel() {
               : 'border-[#2a2a38] hover:border-[#00e5ff]'
           }`}
         >
-          <div
-            className="h-12 w-full"
-            style={{
-              background: `linear-gradient(135deg, ${lut.previewColors[0]}, ${lut.previewColors[1]})`,
-            }}
-          />
+          <div className="h-12 w-full" style={{ background: lut.swatch }} />
           <div className="p-1.5">
             <p className="text-[11px] font-medium text-white truncate">{lut.name}</p>
             <p className="text-[9px] text-[#7c7c8e]">{lut.category}</p>
@@ -221,39 +205,37 @@ export function StickersPanel() {
     <div className="flex-1 overflow-y-auto p-2.5 grid grid-cols-2 gap-2 content-start">
       {STICKER_PRESETS.map((st) => (
         <button
-          key={st.id}
+          key={st.stickerId}
           type="button"
           onClick={() => {
-            addClip(
-              createDefaultClip({
-                trackId: 'track-v2',
-                type: 'sticker',
-                name: st.label,
-                startTime: playhead,
-                duration: 3.5,
-                sourceDuration: 3.5,
-                stickerEmoji: st.emoji,
-                stickerLabel: st.label,
-                transform: {
-                  x: 0,
-                  y: -140,
-                  scaleX: 1,
-                  scaleY: 1,
-                  rotation: 0,
-                  opacity: 100,
-                  flipH: false,
-                  flipV: false,
-                  blendMode: 'normal',
-                },
-              })
-            );
+            const stickerClip = createClip({
+              trackId: 'track-v2',
+              type: 'sticker',
+              name: st.label,
+              startTime: playhead,
+              duration: 3.5,
+              sourceDuration: 3.5,
+              stickerData: { ...st },
+            });
+            stickerClip.transform.y = -140;
+            addClip(stickerClip);
             setToast(`Added sticker "${st.label}" at playhead`);
           }}
-          className="rounded-lg bg-[#1b1b24] hover:bg-[#232332] border border-[#2a2a38] hover:border-[#00e5ff] p-2.5 flex flex-col items-center gap-1 cursor-pointer transition-colors"
+          className="rounded-lg bg-[#1b1b24] hover:bg-[#232332] border border-[#2a2a38] hover:border-[#00e5ff] p-2.5 flex flex-col items-center gap-1.5 cursor-pointer transition-colors"
         >
-          <span className="text-2xl">{st.emoji}</span>
-          <span className="text-[11px] font-medium text-white">{st.label}</span>
-          <span className="text-[9px] text-[#7c7c8e]">{st.category}</span>
+          <div
+            className="w-full h-10 rounded flex items-center justify-center text-[11px] font-black tracking-wide"
+            style={{
+              backgroundColor: st.primaryColor,
+              color: st.secondaryColor,
+            }}
+          >
+            {st.text ?? st.kind.toUpperCase()}
+          </div>
+          <span className="text-[11px] font-medium text-white truncate max-w-full">
+            {st.label}
+          </span>
+          <span className="text-[9px] text-[#7c7c8e] uppercase">{st.kind}</span>
         </button>
       ))}
     </div>
@@ -274,7 +256,7 @@ export function AdjustmentsPanel() {
     {
       name: 'Blockbuster Teal/Orange',
       desc: 'Cinematic shadows with warm highlights',
-      grade: { lutId: 'lut-teal-orange', lutIntensity: 85, contrast: 22, vignette: 30 },
+      grade: { lutId: 'teal-orange', lutIntensity: 85, contrast: 22, vignette: 30 },
     },
     {
       name: 'Moody Netflix Doc',
@@ -289,7 +271,7 @@ export function AdjustmentsPanel() {
     {
       name: 'Vintage 35mm Film',
       desc: 'Warm Kodak tones & subtle fade',
-      grade: { lutId: 'lut-kodak-2383', lutIntensity: 80, temperature: 16, fade: 22, vignette: 28 },
+      grade: { lutId: 'kodak-2383', lutIntensity: 80, temperature: 16, fade: 22, vignette: 28 },
     },
   ];
 
