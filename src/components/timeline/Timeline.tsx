@@ -26,6 +26,7 @@ export function Timeline() {
   const getProjectDuration = useEditorStore((s) => s.getProjectDuration);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const headerScrollRef = useRef<HTMLDivElement>(null);
   const [viewportWidth, setViewportWidth] = useState(1000);
   const [showAddTrackMenu, setShowAddTrackMenu] = useState(false);
 
@@ -134,8 +135,16 @@ export function Timeline() {
             )}
           </div>
 
-          {/* Scrollable Track Headers */}
-          <div className="flex-1 overflow-y-auto overflow-x-hidden">
+          {/* Scrollable Track Headers (vertical scroll synced with clip lanes) */}
+          <div
+            ref={headerScrollRef}
+            onScroll={(e) => {
+              if (scrollContainerRef.current) {
+                scrollContainerRef.current.scrollTop = e.currentTarget.scrollTop;
+              }
+            }}
+            className="flex-1 overflow-y-auto overflow-x-hidden"
+          >
             {tracks.map((track) => (
               <TimelineTrackHeader key={track.id} track={track} />
             ))}
@@ -147,7 +156,12 @@ export function Timeline() {
           ref={scrollContainerRef}
           onWheel={handleWheel}
           onMouseDown={handleViewportMouseDown}
-          onScroll={(e) => setScrollLeft(e.currentTarget.scrollLeft)}
+          onScroll={(e) => {
+            setScrollLeft(e.currentTarget.scrollLeft);
+            if (headerScrollRef.current) {
+              headerScrollRef.current.scrollTop = e.currentTarget.scrollTop;
+            }
+          }}
           onClick={() => clearSelection()}
           className={`flex-1 overflow-auto relative min-h-0 ${
             activeTool === 'hand' ? 'cursor-grab active:cursor-grabbing' : ''
