@@ -63,12 +63,36 @@ export function TopHeader({ onLoadDemo }: TopHeaderProps) {
     if (!file) return;
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text) as ProjectSnapshot;
-      if (!parsed.settings || !Array.isArray(parsed.tracks)) {
+      const parsed = JSON.parse(text) as Partial<ProjectSnapshot>;
+      const validSettings =
+        parsed.settings &&
+        typeof parsed.settings.name === 'string' &&
+        typeof parsed.settings.width === 'number' &&
+        typeof parsed.settings.height === 'number' &&
+        typeof parsed.settings.fps === 'number';
+      const validTracks =
+        Array.isArray(parsed.tracks) &&
+        parsed.tracks.every(
+          (t) => t && typeof t.id === 'string' && typeof t.type === 'string'
+        );
+      const validClips =
+        Array.isArray(parsed.clips) &&
+        parsed.clips.every(
+          (c) =>
+            c &&
+            typeof c.id === 'string' &&
+            typeof c.trackId === 'string' &&
+            typeof c.startTime === 'number' &&
+            typeof c.duration === 'number' &&
+            c.transform &&
+            c.colorGrade &&
+            c.audio
+        );
+      if (!validSettings || !validTracks || !validClips) {
         throw new Error('Invalid project file');
       }
-      loadSnapshot(parsed);
-      setToast(`Loaded "${parsed.settings.name}"`, 'success');
+      loadSnapshot(parsed as ProjectSnapshot);
+      setToast(`Loaded "${parsed.settings!.name}"`, 'success');
     } catch {
       setToast('Invalid .cutpro.json project file', 'error');
     } finally {
