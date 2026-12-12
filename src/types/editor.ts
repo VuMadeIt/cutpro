@@ -245,6 +245,10 @@ export type TextAnimationType =
   | 'glow-pulse';
 
 export type CaptionStylePreset =
+  | 'trahan-vlog'
+  | 'trahan-diary'
+  | 'trahan-deadpan'
+  | 'trahan-counter'
   | 'classic'
   | 'hormozi'
   | 'karaoke-cyan'
@@ -410,6 +414,7 @@ export interface ProjectSettings {
 
 export type StudioPanelTab =
   | 'media'
+  | 'library'
   | 'audio'
   | 'text'
   | 'captions'
