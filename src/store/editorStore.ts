@@ -41,6 +41,7 @@ import {
 } from '@/lib/defaults';
 import { loadElevenLabsConfig, saveElevenLabsConfig } from '@/lib/storage';
 import { clamp } from '@/lib/timecode';
+import { evaluateKeyframes, mapTimelineToSourceTime } from '@/lib/keyframes';
 
 export type EditorTool = 'select' | 'razor' | 'hand';
 
@@ -579,24 +580,57 @@ export const useEditorStore = create<EditorState>()(
           rightClip.id = createId('clip');
           rightClip.startTime = t;
           rightClip.duration = rightDur;
-          rightClip.sourceStart = clip.sourceStart + leftDur * clip.speed;
           rightClip.transitionIn = { type: 'none', duration: 0.5 };
 
-          // Shift keyframes on right half
-          for (const key of Object.keys(rightClip.keyframes) as KeyframeProperty[]) {
-            const kfs = rightClip.keyframes[key];
-            if (kfs) {
-              rightClip.keyframes[key] = kfs
-                .filter((k) => k.time >= leftDur)
-                .map((k) => ({ ...k, id: createId('kf'), time: k.time - leftDur }));
-            }
+          // Preserve exact source frames across frozen, reversed, and speed-ramped splits
+          const plainClip = deepClone(clip);
+          if (clip.frozen) {
+            rightClip.sourceStart = clip.sourceStart;
+          } else if (clip.reversed) {
+            const cutSourceTime = mapTimelineToSourceTime(plainClip, leftDur);
+            clip.sourceStart = cutSourceTime;
+            rightClip.sourceStart = plainClip.sourceStart;
+          } else {
+            rightClip.sourceStart = mapTimelineToSourceTime(plainClip, leftDur);
           }
-          // Trim keyframes on left half
+
+          // Split speed curve points if a speed curve is active
+          if (clip.speedCurvePreset !== 'none' && clip.speedCurvePoints.length >= 2) {
+            const splitRatio = leftDur / clip.duration;
+            const pts = clip.speedCurvePoints;
+            const leftPts = pts
+              .filter((p) => p.t <= splitRatio)
+              .map((p) => ({ t: splitRatio > 0 ? p.t / splitRatio : 0, speed: p.speed }));
+            const rightPts = pts
+              .filter((p) => p.t >= splitRatio)
+              .map((p) => ({
+                t: splitRatio < 1 ? (p.t - splitRatio) / (1 - splitRatio) : 1,
+                speed: p.speed,
+              }));
+            clip.speedCurvePreset = 'custom';
+            rightClip.speedCurvePreset = 'custom';
+            clip.speedCurvePoints = leftPts.length >= 2 ? leftPts : [{ t: 0, speed: 1 }, { t: 1, speed: 1 }];
+            rightClip.speedCurvePoints = rightPts.length >= 2 ? rightPts : [{ t: 0, speed: 1 }, { t: 1, speed: 1 }];
+          }
+
+          // Preserve continuous keyframe animation across the split boundary
           for (const key of Object.keys(clip.keyframes) as KeyframeProperty[]) {
             const kfs = clip.keyframes[key];
-            if (kfs) {
-              clip.keyframes[key] = kfs.filter((k) => k.time <= leftDur);
-            }
+            if (!kfs || kfs.length === 0) continue;
+            const boundaryVal = evaluateKeyframes(kfs, leftDur, kfs[0].value);
+            const leftKfs = kfs.filter((k) => k.time < leftDur - 1e-4);
+            const rightKfs = kfs
+              .filter((k) => k.time > leftDur + 1e-4)
+              .map((k) => ({ ...k, id: createId('kf'), time: k.time - leftDur }));
+
+            clip.keyframes[key] = [
+              ...leftKfs,
+              { id: createId('kf'), time: leftDur, value: boundaryVal, easing: 'linear' },
+            ];
+            rightClip.keyframes[key] = [
+              { id: createId('kf'), time: 0, value: boundaryVal, easing: 'linear' },
+              ...rightKfs,
+            ];
           }
 
           clip.duration = leftDur;
