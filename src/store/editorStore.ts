@@ -1135,11 +1135,13 @@ export const useEditorStore = create<EditorState>()(
         s.settings = deepClone(snapshot.settings);
         s.tracks = deepClone(snapshot.tracks);
         s.clips = deepClone(snapshot.clips);
-        s.markers = deepClone(snapshot.markers);
-        s.transcript = deepClone(snapshot.transcript);
+        s.markers = deepClone(snapshot.markers ?? []);
+        s.transcript = deepClone(snapshot.transcript ?? []);
         s.selectedClipIds = [];
         s.playhead = 0;
         s.isPlaying = false;
+        s.past = [];
+        s.future = [];
       }),
 
     resetProject: () =>
