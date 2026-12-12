@@ -143,7 +143,7 @@ export function Timeline() {
                 scrollContainerRef.current.scrollTop = e.currentTarget.scrollTop;
               }
             }}
-            className="flex-1 overflow-y-auto overflow-x-hidden"
+            className="flex-1 overflow-y-auto overflow-x-hidden pb-[6px]"
           >
             {tracks.map((track) => (
               <TimelineTrackHeader key={track.id} track={track} />
