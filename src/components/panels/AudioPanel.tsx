@@ -27,10 +27,10 @@ export function AudioPanel() {
 
   const playhead = useEditorStore((s) => s.playhead);
   const elevenLabs = useEditorStore((s) => s.elevenLabs);
-  const addAssets = useEditorStore((s) => s.addAssets);
+  const addAsset = useEditorStore((s) => s.addAsset);
   const addClip = useEditorStore((s) => s.addClip);
   const setToast = useEditorStore((s) => s.setToast);
-  const setActiveModal = useEditorStore((s) => s.setActiveModal);
+  const setSettingsModalOpen = useEditorStore((s) => s.setSettingsModalOpen);
 
   const addBlobAsAudioClip = (blob: Blob, name: string, duration: number, waveform?: number[]) => {
     const objectUrl = URL.createObjectURL(blob);
@@ -39,15 +39,18 @@ export function AudioPanel() {
       name,
       type: 'audio',
       mimeType: blob.type || 'audio/wav',
-      size: blob.size,
+      fileSize: blob.size,
+      width: 0,
+      height: 0,
+      fps: 0,
       duration,
       objectUrl,
-      waveform:
+      waveformPeaks:
         waveform ??
         Array.from({ length: 80 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 0.45)) * 0.65),
-      addedAt: Date.now(),
+      createdAt: Date.now(),
     };
-    addAssets([asset]);
+    addAsset(asset);
     addClip(
       createClip({
         trackId: 'track_audio_1',
@@ -113,7 +116,7 @@ export function AudioPanel() {
     if (!sfxPrompt.trim()) return;
     if (!elevenLabs.apiKey.trim()) {
       setToast('Add your ElevenLabs API key in Settings to use AI Sound Generation');
-      setActiveModal('settings');
+      setSettingsModalOpen(true);
       return;
     }
     setLoading(true);
@@ -230,7 +233,7 @@ export function AudioPanel() {
               </span>
               <button
                 type="button"
-                onClick={() => setActiveModal('settings')}
+                onClick={() => setSettingsModalOpen(true)}
                 className="text-[10px] text-[#00e5ff] underline cursor-pointer"
               >
                 {elevenLabs.apiKey ? 'Credits' : 'Use 11Labs Key'}

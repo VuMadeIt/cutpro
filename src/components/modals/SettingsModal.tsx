@@ -4,28 +4,25 @@ import React, { useState } from 'react';
 import { CheckCircle2, KeyRound, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { useEditorStore } from '@/store/editorStore';
 import { fetchElevenLabsSubscription } from '@/lib/elevenlabs';
-import { saveElevenLabsConfig } from '@/lib/storage';
 
 export function SettingsModal() {
-  const activeModal = useEditorStore((s) => s.activeModal);
-  const setActiveModal = useEditorStore((s) => s.setActiveModal);
+  const settingsModalOpen = useEditorStore((s) => s.settingsModalOpen);
+  const setSettingsModalOpen = useEditorStore((s) => s.setSettingsModalOpen);
   const elevenLabs = useEditorStore((s) => s.elevenLabs);
-  const setElevenLabs = useEditorStore((s) => s.setElevenLabs);
+  const updateElevenLabs = useEditorStore((s) => s.updateElevenLabs);
   const settings = useEditorStore((s) => s.settings);
-  const updateSettings = useEditorStore((s) => s.updateSettings);
+  const updateProjectSettings = useEditorStore((s) => s.updateProjectSettings);
   const setToast = useEditorStore((s) => s.setToast);
 
   const [apiKeyInput, setApiKeyInput] = useState(elevenLabs.apiKey);
   const [checking, setChecking] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
-  if (activeModal !== 'settings') return null;
+  if (!settingsModalOpen) return null;
 
   const handleSaveKey = async () => {
     const trimmed = apiKeyInput.trim();
-    const next = { ...elevenLabs, apiKey: trimmed };
-    setElevenLabs(next);
-    saveElevenLabsConfig(next);
+    updateElevenLabs({ apiKey: trimmed });
 
     if (!trimmed) {
       setStatusMsg('Cleared key — using 100% free local browser engines ($0/mo).');
@@ -37,14 +34,12 @@ export function SettingsModal() {
     setStatusMsg(null);
     try {
       const sub = await fetchElevenLabsSubscription(trimmed);
-      const updated = {
-        ...next,
-        creditsRemaining: sub.remaining,
-        creditsTotal: sub.characterLimit,
+      updateElevenLabs({
+        apiKey: trimmed,
+        remainingCredits: sub.remaining,
+        totalCredits: sub.characterLimit,
         lastCheckedAt: Date.now(),
-      };
-      setElevenLabs(updated);
-      saveElevenLabsConfig(updated);
+      });
       setStatusMsg(
         `Connected (${sub.tier}) — ${sub.remaining.toLocaleString()} / ${sub.characterLimit.toLocaleString()} credits remaining`
       );
@@ -66,7 +61,7 @@ export function SettingsModal() {
           </div>
           <button
             type="button"
-            onClick={() => setActiveModal('none')}
+            onClick={() => setSettingsModalOpen(false)}
             className="p-1 rounded hover:bg-[#232330] text-[#8c8c9e] hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -91,10 +86,10 @@ export function SettingsModal() {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <label className="font-semibold text-white">ElevenLabs API Key (Optional BYOK)</label>
-              {elevenLabs.creditsRemaining !== null && elevenLabs.creditsTotal !== null && (
+              {elevenLabs.remainingCredits !== null && elevenLabs.totalCredits !== null && (
                 <span className="font-mono text-[11px] text-[#22c55e]">
-                  {elevenLabs.creditsRemaining.toLocaleString()} /{' '}
-                  {elevenLabs.creditsTotal.toLocaleString()} credits
+                  {elevenLabs.remainingCredits.toLocaleString()} /{' '}
+                  {elevenLabs.totalCredits.toLocaleString()} credits
                 </span>
               )}
             </div>
@@ -130,7 +125,9 @@ export function SettingsModal() {
               <label className="text-[11px] text-[#a1a1b0]">Timeline Frame Rate</label>
               <select
                 value={settings.fps}
-                onChange={(e) => updateSettings({ fps: Number(e.target.value) as 24 | 25 | 30 | 60 })}
+                onChange={(e) =>
+                  updateProjectSettings({ fps: Number(e.target.value) as 24 | 25 | 30 | 60 })
+                }
                 className="w-full bg-[#0e0e14] border border-[#2c2c38] rounded-lg px-2.5 py-2 text-xs text-white"
               >
                 <option value={24}>24 fps (Cinema)</option>
@@ -144,7 +141,7 @@ export function SettingsModal() {
               <input
                 type="color"
                 value={settings.backgroundColor}
-                onChange={(e) => updateSettings({ backgroundColor: e.target.value })}
+                onChange={(e) => updateProjectSettings({ backgroundColor: e.target.value })}
                 className="w-full h-9 rounded-lg bg-[#0e0e14] border border-[#2c2c38] p-1"
               />
             </div>

@@ -20,11 +20,11 @@ export function TextPanel() {
     fontSize: number;
     y: number;
   }> = [
-    { name: 'Default Headline', sample: 'YOUR TITLE HERE', style: 'clean-modern', fontSize: 68, y: 0 },
+    { name: 'Default Headline', sample: 'YOUR TITLE HERE', style: 'classic', fontSize: 68, y: 0 },
     { name: 'Hormozi Viral Hook', sample: 'WATCH THIS NOW', style: 'hormozi', fontSize: 78, y: -120 },
     { name: 'Neon Cyber Title', sample: 'NEXT LEVEL EDIT', style: 'neon-glow', fontSize: 72, y: 0 },
-    { name: 'YouTube Pill Banner', sample: 'CHAPTER 01: INTRO', style: 'box-highlight', fontSize: 56, y: -220 },
-    { name: 'Cinema Minimal', sample: 'A FILM BY CREATOR', style: 'minimal-sub', fontSize: 48, y: 0 },
+    { name: 'YouTube Pill Banner', sample: 'CHAPTER 01: INTRO', style: 'minimal-box', fontSize: 56, y: -220 },
+    { name: 'Cinema Minimal', sample: 'A FILM BY CREATOR', style: 'editorial', fontSize: 48, y: 0 },
     { name: 'Bold Impact CTA', sample: 'LINK IN BIO', style: 'comic-pop', fontSize: 74, y: 200 },
   ];
 
@@ -54,6 +54,7 @@ export function TextPanel() {
                     fontSize: tpl.fontSize,
                     fontWeight: preset.fontWeight ?? 800,
                     italic: false,
+                    underline: false,
                     uppercase: preset.uppercase ?? true,
                     color: preset.color ?? '#ffffff',
                     highlightColor: preset.highlightColor ?? '#00e5ff',
@@ -61,9 +62,12 @@ export function TextPanel() {
                     strokeWidth: preset.strokeWidth ?? 6,
                     shadowColor: '#000000',
                     shadowBlur: 12,
+                    shadowX: 0,
+                    shadowY: 4,
                     bgColor: preset.bgColor ?? '#000000',
                     bgOpacity: preset.bgOpacity ?? 0,
                     bgRadius: 12,
+                    bgPadding: 14,
                     align: 'center',
                     letterSpacing: 0,
                     lineHeight: 1.15,
@@ -140,6 +144,7 @@ export function CaptionsPanel() {
           fontSize: preset.fontSize ?? 64,
           fontWeight: preset.fontWeight ?? 900,
           italic: false,
+          underline: false,
           uppercase: preset.uppercase ?? true,
           color: preset.color ?? '#ffffff',
           highlightColor: preset.highlightColor ?? '#fde047',
@@ -147,9 +152,12 @@ export function CaptionsPanel() {
           strokeWidth: preset.strokeWidth ?? 8,
           shadowColor: '#000000',
           shadowBlur: 10,
+          shadowX: 0,
+          shadowY: 4,
           bgColor: preset.bgColor ?? '#000000',
           bgOpacity: preset.bgOpacity ?? 0,
           bgRadius: 12,
+          bgPadding: 14,
           align: 'center',
           letterSpacing: 0,
           lineHeight: 1.15,
@@ -170,9 +178,12 @@ export function CaptionsPanel() {
     try {
       // 1. If ElevenLabs key is set and we have an imported video/audio blob, use Scribe v1
       const mediaAsset = assets.find(
-        (a) => (a.type === 'video' || a.type === 'audio') && a.objectUrl.startsWith('blob:')
+        (a) =>
+          (a.type === 'video' || a.type === 'audio') &&
+          typeof a.objectUrl === 'string' &&
+          a.objectUrl.startsWith('blob:')
       );
-      if (elevenLabs.apiKey.trim() && mediaAsset) {
+      if (elevenLabs.apiKey.trim() && mediaAsset?.objectUrl) {
         const res = await fetch(mediaAsset.objectUrl);
         const blob = await res.blob();
         const result = await transcribeWithElevenLabsScribe({
@@ -192,6 +203,7 @@ export function CaptionsPanel() {
           speaker: 'Speaker 1',
           start: timedWords[0]?.start ?? 0,
           end: timedWords[timedWords.length - 1]?.end ?? 5,
+          text: result.text || timedWords.map((w) => w.word).join(' '),
           words: timedWords,
           viralScore: 88,
         };
@@ -297,6 +309,7 @@ export function CaptionsPanel() {
           fontSize: preset.fontSize ?? 60,
           fontWeight: preset.fontWeight ?? 900,
           italic: false,
+          underline: false,
           uppercase: preset.uppercase ?? true,
           color: preset.color ?? '#ffffff',
           highlightColor: preset.highlightColor ?? '#fde047',
@@ -304,9 +317,12 @@ export function CaptionsPanel() {
           strokeWidth: preset.strokeWidth ?? 6,
           shadowColor: '#000000',
           shadowBlur: 10,
+          shadowX: 0,
+          shadowY: 4,
           bgColor: preset.bgColor ?? '#000000',
           bgOpacity: preset.bgOpacity ?? 0,
           bgRadius: 12,
+          bgPadding: 14,
           align: 'center',
           letterSpacing: 0,
           lineHeight: 1.15,

@@ -3,16 +3,16 @@
 import React, { useMemo, useState } from 'react';
 import { Flame, Scissors, Sparkles, VolumeX, Zap } from 'lucide-react';
 import { useEditorStore } from '@/store/editorStore';
-import { formatDurationShort } from '@/lib/timecode';
+import { formatTimecode } from '@/lib/timecode';
 
 export function StanleyStudioPanel() {
   const [silenceThreshold, setSilenceThreshold] = useState(0.6);
 
   const transcript = useEditorStore((s) => s.transcript);
   const playhead = useEditorStore((s) => s.playhead);
-  const toggleWordDeleted = useEditorStore((s) => s.toggleWordDeleted);
-  const applyTranscriptDeletions = useEditorStore((s) => s.applyTranscriptDeletions);
-  const rippleDeleteRanges = useEditorStore((s) => s.rippleDeleteRanges);
+  const toggleWordDeleted = useEditorStore((s) => s.toggleTranscriptWordDeleted);
+  const applyTranscriptDeletions = useEditorStore((s) => s.applyTranscriptDeletionsToTimeline);
+  const rippleDeleteRanges = useEditorStore((s) => s.rippleCutTimeRanges);
   const setPlayhead = useEditorStore((s) => s.setPlayhead);
   const setAspectRatio = useEditorStore((s) => s.setAspectRatio);
   const addMarker = useEditorStore((s) => s.addMarker);
@@ -154,7 +154,7 @@ export function StanleyStudioPanel() {
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-mono text-[#00e5ff]">
-                    {formatDurationShort(seg.start)} — {formatDurationShort(seg.end)}
+                    {formatTimecode(seg.start, 30)} — {formatTimecode(seg.end, 30)}
                   </span>
                   <span className="px-1.5 py-0.5 rounded bg-[#f97316]/20 text-[#fb923c] text-[9px] font-bold">
                     {seg.viralScore}/100 HOOK
@@ -176,7 +176,12 @@ export function StanleyStudioPanel() {
                     onClick={() => {
                       setAspectRatio('9:16');
                       setPlayhead(seg.start);
-                      addMarker(`Viral Hook (${seg.viralScore})`, '#f97316');
+                      addMarker({
+                        time: seg.start,
+                        label: `Viral Hook (${seg.viralScore})`,
+                        color: '#f97316',
+                        kind: 'highlight',
+                      });
                       setToast('Switched to 9:16 Shorts & marked Viral Hook!');
                     }}
                     className="flex-1 py-1 rounded bg-[#00e5ff]/15 hover:bg-[#00e5ff]/25 text-[10px] text-[#00e5ff] font-semibold cursor-pointer"
@@ -211,7 +216,7 @@ export function StanleyStudioPanel() {
                     onClick={() => setPlayhead(seg.start)}
                     className="font-mono text-[#7c7c8e] hover:text-white cursor-pointer"
                   >
-                    {formatDurationShort(seg.start)}
+                    {formatTimecode(seg.start, 30)}
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-1 leading-relaxed">

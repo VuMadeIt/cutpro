@@ -25,7 +25,7 @@ class TimelineAudioPlayback {
     const activeIds = new Set<string>();
 
     for (const clip of clips) {
-      if (clip.type !== 'audio' || clip.muted || mutedTrackIds.has(clip.trackId)) continue;
+      if (clip.type !== 'audio' || clip.audio.muted || mutedTrackIds.has(clip.trackId)) continue;
       if (!clip.assetId) continue;
       const asset = assetMap.get(clip.assetId);
       if (!asset || !asset.objectUrl || asset.objectUrl.startsWith('demo://')) continue;
