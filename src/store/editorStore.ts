@@ -617,7 +617,11 @@ export const useEditorStore = create<EditorState>()(
           for (const key of Object.keys(clip.keyframes) as KeyframeProperty[]) {
             const kfs = clip.keyframes[key];
             if (!kfs || kfs.length === 0) continue;
-            const boundaryVal = evaluateKeyframes(kfs, leftDur, kfs[0].value);
+            const exactAtSplit = kfs.find((k) => Math.abs(k.time - leftDur) <= 1e-4);
+            const boundaryVal = exactAtSplit
+              ? exactAtSplit.value
+              : evaluateKeyframes(kfs, leftDur, kfs[0].value);
+            const boundaryEasing = exactAtSplit ? exactAtSplit.easing : 'linear';
             const leftKfs = kfs.filter((k) => k.time < leftDur - 1e-4);
             const rightKfs = kfs
               .filter((k) => k.time > leftDur + 1e-4)
@@ -625,10 +629,10 @@ export const useEditorStore = create<EditorState>()(
 
             clip.keyframes[key] = [
               ...leftKfs,
-              { id: createId('kf'), time: leftDur, value: boundaryVal, easing: 'linear' },
+              { id: createId('kf'), time: leftDur, value: boundaryVal, easing: boundaryEasing },
             ];
             rightClip.keyframes[key] = [
-              { id: createId('kf'), time: 0, value: boundaryVal, easing: 'linear' },
+              { id: createId('kf'), time: 0, value: boundaryVal, easing: boundaryEasing },
               ...rightKfs,
             ];
           }
