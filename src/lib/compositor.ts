@@ -1026,7 +1026,22 @@ export function renderCompositeFrame(params: {
         ctx.restore();
       }
 
-      applyPostEffects(ctx, w, h, clip, localTime);
+      if (opacity > 0.005) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, opacity));
+        if (clip.mask.type !== 'none') {
+          applyMaskPath(ctx, clip.mask, w, h);
+        }
+        ctx.translate(w / 2 + tx + shakeX, h / 2 + ty + shakeY);
+        ctx.rotate((rot * Math.PI) / 180);
+        ctx.scale(sx, sy);
+        ctx.beginPath();
+        ctx.rect(-w / 2, -h / 2, w, h);
+        ctx.clip();
+        ctx.translate(-w / 2, -h / 2);
+        applyPostEffects(ctx, w, h, clip, localTime);
+        ctx.restore();
+      }
 
       if (trans.blackOverlay > 0.01) {
         ctx.fillStyle = `rgba(0,0,0,${trans.blackOverlay.toFixed(2)})`;
