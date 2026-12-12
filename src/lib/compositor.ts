@@ -261,9 +261,9 @@ function applyMaskPath(ctx: CanvasRenderingContext2D, mask: ClipMask, w: number,
   const mw = (mask.width / 100) * w;
   const mh = (mask.height / 100) * h;
 
-  ctx.save();
+  const rad = (mask.rotation * Math.PI) / 180;
   ctx.translate(cx, cy);
-  ctx.rotate((mask.rotation * Math.PI) / 180);
+  ctx.rotate(rad);
   ctx.beginPath();
 
   if (mask.type === 'circle') {
@@ -297,7 +297,8 @@ function applyMaskPath(ctx: CanvasRenderingContext2D, mask: ClipMask, w: number,
   } else {
     ctx.clip();
   }
-  ctx.restore();
+  ctx.rotate(-rad);
+  ctx.translate(-cx, -cy);
 }
 
 function hexToRgb(hex: string): [number, number, number] {
