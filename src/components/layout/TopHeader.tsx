@@ -103,7 +103,7 @@ export function TopHeader({ onLoadDemo }: TopHeaderProps) {
   return (
     <header className="h-11 shrink-0 bg-[#141418] border-b border-[#24242d] px-3 flex items-center justify-between gap-2 text-xs">
       {/* Left: Brand + Project Name + File IO */}
-      <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center gap-2 min-w-0 overflow-x-auto">
         <div className="flex items-center gap-1.5 shrink-0">
           <div className="w-6 h-6 rounded-md bg-gradient-to-br from-[#00e5ff] to-[#6366f1] flex items-center justify-center text-[#09090b] font-black shadow-sm">
             <Scissors className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -114,14 +114,14 @@ export function TopHeader({ onLoadDemo }: TopHeaderProps) {
           </span>
         </div>
 
-        <div className="h-4 w-px bg-[#262632]" />
+        <div className="h-4 w-px bg-[#262632] shrink-0" />
 
         <input
           aria-label="Project Name"
           type="text"
           value={settings.name}
           onChange={(e) => updateProjectSettings({ name: e.target.value })}
-          className="bg-transparent hover:bg-[#1f1f27] focus:bg-[#1f1f27] focus:outline-none focus:ring-1 focus:ring-[#00e5ff]/60 rounded px-2 py-1 text-xs font-medium text-[#e4e4ec] w-40 truncate"
+          className="bg-transparent hover:bg-[#1f1f27] focus:bg-[#1f1f27] focus:outline-none focus:ring-1 focus:ring-[#00e5ff]/60 rounded px-2 py-1 text-xs font-medium text-[#e4e4ec] w-24 sm:w-40 shrink-0 truncate"
         />
 
         <div className="flex items-center gap-1 shrink-0">
