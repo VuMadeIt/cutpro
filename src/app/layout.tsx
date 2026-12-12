@@ -23,9 +23,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'CutPro — CapCut Pro, Ryan Trahan Kit & Stanley Studio Editor',
+  title: 'CutPro — Pro Creator Studio & Web Video Editor',
   description:
-    '100% client-side pro video editor with Ryan Trahan caption & SFX kits, persistent personal asset library, 10hr+ streaming footage support, and WebCodecs export.',
+    '100% client-side pro video editor with Story Vlog, Chaotic Gaming, Minimal Tech, and Undercover Doc style packs, persistent personal asset library, 10hr+ streaming footage support, and WebCodecs export.',
 };
 
 export default function RootLayout({

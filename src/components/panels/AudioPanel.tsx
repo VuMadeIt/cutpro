@@ -14,7 +14,7 @@ import type { MediaAsset } from '@/types/editor';
 
 export function AudioPanel() {
   const [subTab, setSubTab] = useState<'library' | 'tts' | 'sfx-ai' | 'record'>('library');
-  const [soundFilter, setSoundFilter] = useState<'trahan' | 'all' | 'SFX' | 'Music'>('trahan');
+  const [soundFilter, setSoundFilter] = useState<'vlog' | 'gaming' | 'tech' | 'docu' | 'all'>('vlog');
   const [ttsText, setTtsText] = useState(
     'This 10-hour editing workflow runs completely in your browser at zero monthly cost.'
   );
@@ -193,13 +193,14 @@ export function AudioPanel() {
       <div className="flex-1 overflow-y-auto p-2.5 space-y-2">
         {subTab === 'library' && (
           <>
-            <div className="flex items-center gap-1 pb-1">
+            <div className="flex flex-wrap items-center gap-1 pb-1">
               {(
                 [
-                  { id: 'trahan', label: '★ Trahan Pack' },
+                  { id: 'vlog', label: 'Story Vlog' },
+                  { id: 'gaming', label: 'Gaming' },
+                  { id: 'tech', label: 'Minimal Tech' },
+                  { id: 'docu', label: 'Docu' },
                   { id: 'all', label: 'All' },
-                  { id: 'SFX', label: 'SFX' },
-                  { id: 'Music', label: 'Songs' },
                 ] as const
               ).map((f) => (
                 <button
@@ -208,9 +209,15 @@ export function AudioPanel() {
                   onClick={() => setSoundFilter(f.id)}
                   className={`px-2 py-1 rounded-full text-[10px] font-medium transition-colors cursor-pointer ${
                     soundFilter === f.id
-                      ? f.id === 'trahan'
+                      ? f.id === 'vlog'
                         ? 'bg-[#fbbf24] text-[#09090b] font-bold'
-                        : 'bg-[#00e5ff] text-[#09090b] font-semibold'
+                        : f.id === 'gaming'
+                          ? 'bg-[#ef4444] text-white font-bold'
+                          : f.id === 'tech'
+                            ? 'bg-[#38bdf8] text-[#09090b] font-bold'
+                            : f.id === 'docu'
+                              ? 'bg-[#f59e0b] text-[#09090b] font-bold'
+                              : 'bg-[#00e5ff] text-[#09090b] font-semibold'
                       : 'bg-white/[0.04] text-[#9494a8] hover:text-white'
                   }`}
                 >
@@ -220,9 +227,8 @@ export function AudioPanel() {
             </div>
 
             {BUILT_IN_AUDIO_PRESETS.filter((p) => {
-              if (soundFilter === 'trahan') return p.pack === 'trahan';
-              if (soundFilter === 'SFX' || soundFilter === 'Music') return p.category === soundFilter;
-              return true;
+              if (soundFilter === 'all') return true;
+              return p.pack === soundFilter;
             }).map((p) => (
               <div
                 key={p.id}
@@ -240,9 +246,12 @@ export function AudioPanel() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <p className="text-xs font-medium text-white truncate">{p.name}</p>
-                    {p.pack === 'trahan' && (
-                      <span className="px-1 py-0.2 rounded bg-[#fbbf24]/15 text-[#fbbf24] text-[8px] font-bold uppercase shrink-0">
-                        Trahan
+                    {p.pack !== 'general' && (
+                      <span
+                        className="px-1 py-0.2 rounded text-[8px] font-bold uppercase shrink-0"
+                        style={{ backgroundColor: `${p.accent}22`, color: p.accent }}
+                      >
+                        {p.pack}
                       </span>
                     )}
                   </div>

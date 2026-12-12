@@ -22,9 +22,12 @@ export function TextPanel() {
     y: number;
     badge?: string;
   }> = [
-    { name: 'Trahan Day / City Stamp', sample: 'DAY 01 • AUSTIN, TX', style: 'trahan-counter', fontSize: 42, y: -280, badge: 'Trahan' },
-    { name: 'Trahan Budget Counter', sample: '$0.01 → $100.00', style: 'trahan-deadpan', fontSize: 54, y: -200, badge: 'Trahan' },
-    { name: 'Trahan Deadpan Note', sample: 'he had no idea.', style: 'trahan-diary', fontSize: 44, y: 240, badge: 'Trahan' },
+    { name: 'Day / City Stamp', sample: 'DAY 01 • AUSTIN, TX', style: 'trahan-counter', fontSize: 40, y: -360, badge: 'Vlog' },
+    { name: 'Budget Counter', sample: '$0.01 → $100.00', style: 'trahan-deadpan', fontSize: 50, y: -240, badge: 'Vlog' },
+    { name: 'Quiet Side Note', sample: 'he had no idea.', style: 'trahan-diary', fontSize: 42, y: 240, badge: 'Vlog' },
+    { name: 'Chaos Impact Shout', sample: 'NO WAY!!', style: 'gaming-shout', fontSize: 66, y: -140, badge: 'Gaming' },
+    { name: 'Minimal Tech Spec', sample: '4K 60FPS • ZERO LATENCY', style: 'tech-spec', fontSize: 36, y: -320, badge: 'Tech' },
+    { name: 'Case Timestamp', sample: 'CASE 04 • 02:14 AM', style: 'docu-evidence', fontSize: 38, y: -340, badge: 'Docu' },
     { name: 'Default Headline', sample: 'YOUR TITLE HERE', style: 'classic', fontSize: 68, y: 0 },
     { name: 'Hormozi Viral Hook', sample: 'WATCH THIS NOW', style: 'hormozi', fontSize: 78, y: -120 },
     { name: 'Neon Cyber Title', sample: 'NEXT LEVEL EDIT', style: 'neon-glow', fontSize: 72, y: 0 },
@@ -404,7 +407,7 @@ export function CaptionsPanel() {
         <div>
           <div className="flex items-center justify-between mb-2">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-[#7c7c8e]">
-              Trahan &amp; CapCut Pro Styles (Apply All)
+              Creator &amp; Pro Caption Styles (Apply All)
             </p>
             <button
               type="button"
@@ -433,7 +436,18 @@ export function CaptionsPanel() {
           <div className="grid grid-cols-2 gap-1.5">
             {(Object.keys(CAPTION_STYLE_PRESETS) as CaptionStylePreset[]).map((key) => {
               const p = CAPTION_STYLE_PRESETS[key];
-              const isTrahan = p.tag === 'Ryan Trahan';
+              const packTag = p.tag;
+              const isCreatorPack = Boolean(packTag);
+              const sampleWord =
+                packTag === 'Vlog'
+                  ? 'day one.'
+                  : packTag === 'Gaming'
+                    ? 'NO WAY!'
+                    : packTag === 'Tech'
+                      ? 'clean spec'
+                      : packTag === 'Docu'
+                        ? 'CASE 04'
+                        : 'WORD POP';
               return (
                 <button
                   key={key}
@@ -441,11 +455,11 @@ export function CaptionsPanel() {
                   onClick={() => handleApplyStyleToAll(key)}
                   className={`p-2 rounded-lg border text-left transition-colors cursor-pointer ${
                     selectedStyle === key
-                      ? isTrahan
+                      ? isCreatorPack
                         ? 'bg-[#fbbf24]/15 border-[#fbbf24]'
                         : 'bg-[#00e5ff]/15 border-[#00e5ff]'
-                      : isTrahan
-                        ? 'bg-[#1b1922] border-[#fbbf24]/25 hover:border-[#fbbf24]/60'
+                      : isCreatorPack
+                        ? 'bg-[#1b1922] border-white/[0.1] hover:border-[#fbbf24]/60'
                         : 'bg-[#181822] border-white/[0.07] hover:border-white/[0.22]'
                   }`}
                 >
@@ -454,11 +468,11 @@ export function CaptionsPanel() {
                       className="text-xs font-black truncate"
                       style={{ color: p.highlightColor ?? '#ffffff' }}
                     >
-                      {isTrahan ? 'day one.' : 'WORD POP'}
+                      {sampleWord}
                     </p>
-                    {isTrahan && (
-                      <span className="px-1 rounded bg-[#fbbf24]/20 text-[#fbbf24] text-[8px] font-bold uppercase shrink-0">
-                        RT
+                    {packTag && (
+                      <span className="px-1 rounded bg-white/[0.08] text-[#e2e8f0] text-[8px] font-bold uppercase shrink-0">
+                        {packTag}
                       </span>
                     )}
                   </div>

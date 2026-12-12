@@ -27,7 +27,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'media', label: 'Media', icon: Film },
-  { id: 'library', label: 'Library', icon: Bookmark, badge: 'RT', badgeTone: 'amber' },
+  { id: 'library', label: 'Library', icon: Bookmark, badge: 'KIT', badgeTone: 'amber' },
   { id: 'audio', label: 'Audio', icon: Music },
   { id: 'text', label: 'Text', icon: Type },
   { id: 'captions', label: 'Captions', icon: Captions },

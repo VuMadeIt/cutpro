@@ -35,10 +35,11 @@ type FilterTab = 'all' | 'favorites' | 'audio-music' | 'audio-sfx' | 'caption-pr
 
 export function LibraryPanel() {
   const [items, setItems] = useState<LibraryItem[]>([]);
+  const [kitPack, setKitPack] = useState<'vlog' | 'gaming' | 'tech' | 'docu'>('vlog');
   const [filter, setFilter] = useState<FilterTab>('all');
   const [search, setSearch] = useState('');
   const [importKind, setImportKind] = useState<'audio-music' | 'audio-sfx' | 'media-overlay'>('audio-sfx');
-  const [importTags, setImportTags] = useState('trahan, vlog');
+  const [importTags, setImportTags] = useState('vlog, sfx');
   const [importing, setImporting] = useState(false);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -193,8 +194,8 @@ export function LibraryPanel() {
     setToast(`Inserted "${item.name}" at ${playhead.toFixed(1)}s`, 'success');
   };
 
-  // --- Ryan Trahan One-Click Creator Moves ---
-  const handleTrahanDeadpanPunchIn = () => {
+  // --- Creator Style Quick Moves (brand-free editing aesthetics) ---
+  const handleDeadpanPunchIn = (withShake = false) => {
     const target =
       clips.find((c) => selectedClipIds.includes(c.id) && c.type === 'video') ??
       clips.find(
@@ -207,19 +208,26 @@ export function LibraryPanel() {
       return;
     }
     const rel = Math.max(0.05, Math.min(target.duration - 0.35, playhead - target.startTime));
+    const zoom = withShake ? 1.24 : 1.18;
     setKeyframe(target.id, 'scaleX', Math.max(0, rel - 0.05), 1, 'easeOut');
     setKeyframe(target.id, 'scaleY', Math.max(0, rel - 0.05), 1, 'easeOut');
-    setKeyframe(target.id, 'scaleX', rel, 1.18, 'easeOut');
-    setKeyframe(target.id, 'scaleY', rel, 1.18, 'easeOut');
+    setKeyframe(target.id, 'scaleX', rel, zoom, 'easeOut');
+    setKeyframe(target.id, 'scaleY', rel, zoom, 'easeOut');
     setKeyframe(target.id, 'scaleX', Math.min(target.duration, rel + 1.2), 1, 'easeInOut');
     setKeyframe(target.id, 'scaleY', Math.min(target.duration, rel + 1.2), 1, 'easeInOut');
+    if (withShake) {
+      setKeyframe(target.id, 'rotation', rel, -2.5, 'easeOut');
+      setKeyframe(target.id, 'rotation', Math.min(target.duration, rel + 0.14), 2.5, 'easeOut');
+      setKeyframe(target.id, 'rotation', Math.min(target.duration, rel + 0.3), 0, 'easeInOut');
+    }
 
-    // Drop a subtle Deadpan Boom SFX on the beat
-    const { blob, waveform, duration } = synthesizeAudioPresetWav('sfx-trahan-vineboom');
+    const sfxId = withShake ? 'sfx-gaming-ping' : 'sfx-trahan-vineboom';
+    const sfxName = withShake ? 'Voice Chat Ping' : 'Deadpan Boom';
+    const { blob, waveform, duration } = synthesizeAudioPresetWav(sfxId);
     const objectUrl = URL.createObjectURL(blob);
     const asset: MediaAsset = {
-      id: `asset-trahan-boom-${Date.now()}`,
-      name: 'Deadpan Boom',
+      id: `asset-move-${Date.now()}`,
+      name: sfxName,
       type: 'audio',
       mimeType: 'audio/wav',
       fileSize: blob.size,
@@ -238,7 +246,7 @@ export function LibraryPanel() {
         createClip({
           trackId: audioTrackId,
           type: 'audio',
-          name: 'Deadpan Boom',
+          name: sfxName,
           assetId: asset.id,
           startTime: target.startTime + rel,
           duration,
@@ -246,10 +254,18 @@ export function LibraryPanel() {
         })
       );
     }
-    setToast('Added Trahan 1.18× Deadpan Punch-In + Boom SFX', 'success');
+    setToast(
+      withShake ? 'Added 1.24× Chaotic Shake Zoom + Ping SFX' : 'Added 1.18× Deadpan Punch-In + Boom SFX',
+      'success'
+    );
   };
 
-  const handleDropTrahanStamp = (label: string, text: string, styleKey: 'trahan-counter' | 'trahan-deadpan', y: number) => {
+  const handleDropStamp = (
+    label: string,
+    text: string,
+    styleKey: 'trahan-counter' | 'trahan-deadpan' | 'gaming-shout' | 'tech-spec' | 'docu-evidence',
+    y: number
+  ) => {
     const textTrackId = resolveTrackId('track_text_1', 'text');
     if (!textTrackId) {
       setToast('Add or unlock a Text track first', 'error');
@@ -295,20 +311,22 @@ export function LibraryPanel() {
     setToast(`Dropped "${label}" on Text Track`, 'success');
   };
 
-  const handleApplyTrahanCaptions = () => {
+  const handleApplyCaptionStyle = (
+    styleKey: 'trahan-vlog' | 'gaming-chaos' | 'tech-minimal' | 'docu-bold'
+  ) => {
     const captionClips = clips.filter((c) => c.type === 'caption');
     if (captionClips.length === 0) {
       setToast('Generate captions first in the Captions tab');
       return;
     }
-    const p = CAPTION_STYLE_PRESETS['trahan-vlog'];
+    const p = CAPTION_STYLE_PRESETS[styleKey];
     captionClips.forEach((c) =>
       updateClipText(c.id, {
         ...p,
-        captionStyle: 'trahan-vlog',
+        captionStyle: styleKey,
       })
     );
-    setToast(`Styled ${captionClips.length} captions with Trahan Vlog Pop`, 'success');
+    setToast(`Styled ${captionClips.length} captions with ${p.label}`, 'success');
   };
 
   const filteredItems = useMemo(() => {
@@ -337,7 +355,7 @@ export function LibraryPanel() {
       <div className="px-3 py-2.5 border-b border-white/[0.06] flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Bookmark className="w-3.5 h-3.5 text-[#fbbf24]" />
-          <span className="text-xs font-semibold tracking-tight text-white">Trahan Kit &amp; Library</span>
+          <span className="text-xs font-semibold tracking-tight text-white">Creator Kits &amp; Library</span>
         </div>
         <span className="px-1.5 py-0.5 rounded-full bg-[#fbbf24]/15 text-[#fbbf24] text-[9px] font-bold uppercase tracking-wider">
           {items.length} Saved
@@ -345,53 +363,156 @@ export function LibraryPanel() {
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 space-y-3.5">
-        {/* Ryan Trahan One-Click Creator Moves */}
+        {/* Creator Style Kits (4 Editing Aesthetics) */}
         <section className="rounded-xl bg-gradient-to-b from-[#1a1822] to-[#14141b] border border-[#fbbf24]/25 p-2.5 space-y-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#fbbf24] flex items-center gap-1">
-              <Zap className="w-3 h-3" /> Ryan Trahan Quick Moves
+              <Zap className="w-3 h-3" /> Style Quick Moves
             </span>
             <span className="text-[9px] text-[#8c8c9e]">1-click</span>
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5">
-            <button
-              type="button"
-              onClick={handleTrahanDeadpanPunchIn}
-              className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#fbbf24]/15 border border-white/[0.07] hover:border-[#fbbf24]/45 text-left transition-all cursor-pointer"
-            >
-              <p className="text-[11px] font-semibold text-white">Deadpan Zoom</p>
-              <p className="text-[9px] text-[#9494a8]">1.18× punch + Boom</p>
-            </button>
-            <button
-              type="button"
-              onClick={handleApplyTrahanCaptions}
-              className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#fbbf24]/15 border border-white/[0.07] hover:border-[#fbbf24]/45 text-left transition-all cursor-pointer"
-            >
-              <p className="text-[11px] font-semibold text-white">Vlog Captions</p>
-              <p className="text-[9px] text-[#9494a8]">Yellow pop style</p>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                handleDropTrahanStamp('Day / City Stamp', 'DAY 01 • AUSTIN, TX', 'trahan-counter', -280)
-              }
-              className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#fbbf24]/15 border border-white/[0.07] hover:border-[#fbbf24]/45 text-left transition-all cursor-pointer"
-            >
-              <p className="text-[11px] font-semibold text-white">Day Stamp</p>
-              <p className="text-[9px] text-[#9494a8]">DAY 01 • AUSTIN</p>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                handleDropTrahanStamp('Penny Counter', '$0.01 → $100.00', 'trahan-deadpan', -220)
-              }
-              className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#fbbf24]/15 border border-white/[0.07] hover:border-[#fbbf24]/45 text-left transition-all cursor-pointer"
-            >
-              <p className="text-[11px] font-semibold text-white">Money Counter</p>
-              <p className="text-[9px] text-[#9494a8]">$0.01 → $100.00</p>
-            </button>
+          <div className="grid grid-cols-4 gap-1">
+            {(
+              [
+                { id: 'vlog', label: 'Vlog' },
+                { id: 'gaming', label: 'Gaming' },
+                { id: 'tech', label: 'Tech' },
+                { id: 'docu', label: 'Docu' },
+              ] as const
+            ).map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setKitPack(p.id)}
+                className={`py-1 rounded-md text-[10px] font-semibold transition-colors cursor-pointer ${
+                  kitPack === p.id
+                    ? 'bg-[#fbbf24] text-[#09090d]'
+                    : 'bg-white/[0.04] text-[#9494a8] hover:text-white'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
           </div>
+
+          {kitPack === 'vlog' && (
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleDeadpanPunchIn(false)}
+                className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#fbbf24]/15 border border-white/[0.07] hover:border-[#fbbf24]/45 text-left transition-all cursor-pointer"
+              >
+                <p className="text-[11px] font-semibold text-white">Deadpan Zoom</p>
+                <p className="text-[9px] text-[#9494a8]">1.18× punch + Boom</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleApplyCaptionStyle('trahan-vlog')}
+                className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#fbbf24]/15 border border-white/[0.07] hover:border-[#fbbf24]/45 text-left transition-all cursor-pointer"
+              >
+                <p className="text-[11px] font-semibold text-white">Vlog Captions</p>
+                <p className="text-[9px] text-[#9494a8]">Yellow word pop</p>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  handleDropStamp('Day / City Stamp', 'DAY 01 • AUSTIN, TX', 'trahan-counter', -360)
+                }
+                className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#fbbf24]/15 border border-white/[0.07] hover:border-[#fbbf24]/45 text-left transition-all cursor-pointer"
+              >
+                <p className="text-[11px] font-semibold text-white">Day Stamp</p>
+                <p className="text-[9px] text-[#9494a8]">Top corner badge</p>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  handleDropStamp('Budget Counter', '$0.01 → $100.00', 'trahan-deadpan', -240)
+                }
+                className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#fbbf24]/15 border border-white/[0.07] hover:border-[#fbbf24]/45 text-left transition-all cursor-pointer"
+              >
+                <p className="text-[11px] font-semibold text-white">Budget Counter</p>
+                <p className="text-[9px] text-[#9494a8]">Challenge tracker</p>
+              </button>
+            </div>
+          )}
+
+          {kitPack === 'gaming' && (
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleDeadpanPunchIn(true)}
+                className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#ef4444]/15 border border-white/[0.07] hover:border-[#ef4444]/45 text-left transition-all cursor-pointer"
+              >
+                <p className="text-[11px] font-semibold text-white">Chaotic Shake</p>
+                <p className="text-[9px] text-[#9494a8]">1.24× tilt + Ping</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleApplyCaptionStyle('gaming-chaos')}
+                className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#ef4444]/15 border border-white/[0.07] hover:border-[#ef4444]/45 text-left transition-all cursor-pointer"
+              >
+                <p className="text-[11px] font-semibold text-white">Chaos Captions</p>
+                <p className="text-[9px] text-[#9494a8]">Bold red impact</p>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  handleDropStamp('Arcade Shout', 'NO WAY!!', 'gaming-shout', -160)
+                }
+                className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#ef4444]/15 border border-white/[0.07] hover:border-[#ef4444]/45 text-left transition-all cursor-pointer col-span-2"
+              >
+                <p className="text-[11px] font-semibold text-white">Reaction Callout Pop</p>
+                <p className="text-[9px] text-[#9494a8]">High-energy uppercase reaction badge</p>
+              </button>
+            </div>
+          )}
+
+          {kitPack === 'tech' && (
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleApplyCaptionStyle('tech-minimal')}
+                className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#38bdf8]/15 border border-white/[0.07] hover:border-[#38bdf8]/45 text-left transition-all cursor-pointer"
+              >
+                <p className="text-[11px] font-semibold text-white">Minimal Pill</p>
+                <p className="text-[9px] text-[#9494a8]">Clean tech subtitles</p>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  handleDropStamp('Spec Callout', '4K 60FPS • ZERO LATENCY', 'tech-spec', -320)
+                }
+                className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#38bdf8]/15 border border-white/[0.07] hover:border-[#38bdf8]/45 text-left transition-all cursor-pointer"
+              >
+                <p className="text-[11px] font-semibold text-white">Spec Callout</p>
+                <p className="text-[9px] text-[#9494a8]">Crisp mono badge</p>
+              </button>
+            </div>
+          )}
+
+          {kitPack === 'docu' && (
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleApplyCaptionStyle('docu-bold')}
+                className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#f59e0b]/15 border border-white/[0.07] hover:border-[#f59e0b]/45 text-left transition-all cursor-pointer"
+              >
+                <p className="text-[11px] font-semibold text-white">Docu Captions</p>
+                <p className="text-[9px] text-[#9494a8]">White &amp; gold story</p>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  handleDropStamp('Case Timestamp', 'CASE 04 • 02:14 AM', 'docu-evidence', -340)
+                }
+                className="p-2 rounded-lg bg-white/[0.04] hover:bg-[#f59e0b]/15 border border-white/[0.07] hover:border-[#f59e0b]/45 text-left transition-all cursor-pointer"
+              >
+                <p className="text-[11px] font-semibold text-white">Case Stamp</p>
+                <p className="text-[9px] text-[#9494a8]">Evidence timestamp</p>
+              </button>
+            </div>
+          )}
         </section>
 
         {/* Import Your Own Assets into Persistent Library */}
