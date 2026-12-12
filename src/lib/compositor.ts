@@ -627,6 +627,11 @@ function drawTextOrCaptionClip(
 
     const fullLine = tokens.map((tk) => tk.text).join(' ');
     const totalW = ctx.measureText(fullLine).width;
+    const maxAllowedW = w * 0.88;
+    if (totalW > maxAllowedW && totalW > 0) {
+      const fit = maxAllowedW / totalW;
+      ctx.scale(fit, fit);
+    }
     const pad = td.bgPadding * scaleRatio;
 
     if (td.bgOpacity > 0) {
@@ -683,6 +688,11 @@ function drawTextOrCaptionClip(
   const lines = displayText.split('\n');
   const lineH = fontSize * td.lineHeight;
   const maxW = Math.max(...lines.map((l) => ctx.measureText(l).width), 40);
+  const maxAllowedW = w * 0.88;
+  if (maxW > maxAllowedW) {
+    const fit = maxAllowedW / maxW;
+    ctx.scale(fit, fit);
+  }
   const blockH = lines.length * lineH;
   const pad = td.bgPadding * scaleRatio;
 

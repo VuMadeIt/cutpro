@@ -17,6 +17,7 @@ import { VideoPlayer } from '@/components/player/VideoPlayer';
 import { InspectorPanel } from '@/components/inspector/InspectorPanel';
 import { Timeline } from '@/components/timeline/Timeline';
 import { SettingsModal } from '@/components/modals/SettingsModal';
+import { ExportModal } from '@/components/modals/ExportModal';
 import { loadDemoStudioProject } from '@/lib/demoProject';
 import { useEditorStore } from '@/store/editorStore';
 
@@ -40,7 +41,12 @@ export default function HomePage() {
       player={<VideoPlayer />}
       inspector={<InspectorPanel />}
       timeline={<Timeline />}
-      modals={<SettingsModal />}
+      modals={
+        <>
+          <SettingsModal />
+          <ExportModal />
+        </>
+      }
       onLoadDemo={loadDemoStudioProject}
     />
   );

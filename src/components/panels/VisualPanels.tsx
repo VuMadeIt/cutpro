@@ -50,7 +50,8 @@ export function EffectsPanel() {
         ))}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-2.5 grid grid-cols-2 gap-2 content-start">
+      <div className="flex-1 overflow-y-auto p-2.5">
+        <div className="grid grid-cols-2 gap-2">
         {filtered.map((fx) => (
           <button
             key={fx.type}
@@ -81,6 +82,7 @@ export function EffectsPanel() {
             </div>
           </button>
         ))}
+        </div>
       </div>
     </div>
   );
@@ -135,7 +137,8 @@ export function TransitionsPanel() {
         />
       </div>
 
-      <div className="flex-1 overflow-y-auto p-2.5 grid grid-cols-2 gap-2 content-start">
+      <div className="flex-1 overflow-y-auto p-2.5">
+        <div className="grid grid-cols-2 gap-2">
         {TRANSITIONS_CATALOG.map((tr) => (
           <button
             key={tr.type}
@@ -155,6 +158,7 @@ export function TransitionsPanel() {
             <p className="text-[9px] text-[#7c7c8e]">{tr.category}</p>
           </button>
         ))}
+        </div>
       </div>
     </div>
   );
@@ -166,7 +170,8 @@ export function FiltersPanel() {
   const setToast = useEditorStore((s) => s.setToast);
 
   return (
-    <div className="flex-1 overflow-y-auto p-2.5 grid grid-cols-2 gap-2 content-start">
+    <div className="flex-1 overflow-y-auto p-2.5">
+      <div className="grid grid-cols-2 gap-2">
       {LUT_PRESETS.map((lut) => (
         <button
           key={lut.id}
@@ -192,6 +197,7 @@ export function FiltersPanel() {
           </div>
         </button>
       ))}
+      </div>
     </div>
   );
 }
@@ -209,7 +215,8 @@ export function StickersPanel() {
     null;
 
   return (
-    <div className="flex-1 overflow-y-auto p-2.5 grid grid-cols-2 gap-2 content-start">
+    <div className="flex-1 overflow-y-auto p-2.5">
+      <div className="grid grid-cols-2 gap-2">
       {STICKER_PRESETS.map((st) => (
         <button
           key={st.stickerId}
@@ -249,6 +256,7 @@ export function StickersPanel() {
           <span className="text-[9px] text-[#7c7c8e] uppercase">{st.kind}</span>
         </button>
       ))}
+      </div>
     </div>
   );
 }
