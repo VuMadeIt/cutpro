@@ -71,8 +71,10 @@ export function ExportModal() {
         signal: controller.signal,
         onProgress: setProgress,
       });
-      if (!controller.signal.aborted) {
+      if (!controller.signal.aborted && !res.cancelled) {
         setToast(`Exported ${res.filename} successfully!`);
+      } else {
+        setToast('Export cancelled');
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Export failed');

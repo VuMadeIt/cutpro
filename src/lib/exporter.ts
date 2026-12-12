@@ -96,7 +96,7 @@ export async function exportTimelineVideo(params: {
   endTime: number;
   signal: AbortSignal;
   onProgress: (p: ExportProgress) => void;
-}): Promise<{ filename: string; bytesWritten?: number }> {
+}): Promise<{ filename: string; bytesWritten?: number; cancelled?: boolean }> {
   const {
     exportSettings,
     projectSettings,
@@ -174,7 +174,7 @@ export async function exportTimelineVideo(params: {
           etaSec: 0,
           stage: 'cancelled',
         });
-        return { filename };
+        return { filename, cancelled: true };
       }
       throw err;
     }
@@ -232,7 +232,7 @@ export async function exportTimelineVideo(params: {
             etaSec: 0,
             stage: 'cancelled',
           });
-          return { filename };
+          return { filename, cancelled: true };
         }
 
         const t = startTime + i / fps;
@@ -343,7 +343,7 @@ export async function exportTimelineVideo(params: {
             etaSec: 0,
             stage: 'cancelled',
           });
-          return { filename };
+          return { filename, cancelled: true };
         }
 
         const t = startTime + i / fps;
