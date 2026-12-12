@@ -124,7 +124,7 @@ export function TopHeader({ onLoadDemo }: TopHeaderProps) {
           className="bg-transparent hover:bg-[#1f1f27] focus:bg-[#1f1f27] focus:outline-none focus:ring-1 focus:ring-[#00e5ff]/60 rounded px-2 py-1 text-xs font-medium text-[#e4e4ec] w-40 truncate"
         />
 
-        <div className="hidden lg:flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={handleManualSave}
@@ -132,7 +132,7 @@ export function TopHeader({ onLoadDemo }: TopHeaderProps) {
             className="px-2 py-1 rounded hover:bg-[#22222c] text-[#a1a1b0] hover:text-white flex items-center gap-1 transition-colors"
           >
             <Save className="w-3.5 h-3.5" />
-            <span>Save</span>
+            <span className="hidden xl:inline">Save</span>
           </button>
           <button
             type="button"
