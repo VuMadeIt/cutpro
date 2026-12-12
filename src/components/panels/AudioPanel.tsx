@@ -50,7 +50,7 @@ export function AudioPanel() {
     addAssets([asset]);
     addClip(
       createClip({
-        trackId: 'track-a1',
+        trackId: 'track_audio_1',
         type: 'audio',
         name,
         assetId: asset.id,

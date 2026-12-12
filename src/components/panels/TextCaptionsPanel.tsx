@@ -42,7 +42,7 @@ export function TextPanel() {
               type="button"
               onClick={() => {
                 const clip = createClip({
-                  trackId: 'track-t1',
+                  trackId: 'track_text_1',
                   type: 'text',
                   name: tpl.name,
                   startTime: playhead,
@@ -128,7 +128,7 @@ export function CaptionsPanel() {
       const end = Math.max(start + 0.5, group[group.length - 1].end);
       const text = group.map((w) => w.word).join(' ');
       const clip = createClip({
-        trackId: 'track-c1',
+        trackId: 'track_caption_1',
         type: 'caption',
         name: `Caption: ${text.slice(0, 18)}`,
         startTime: start,
@@ -285,7 +285,7 @@ export function CaptionsPanel() {
       const text = lines.slice(lines.indexOf(timeLine) + 1).join(' ');
       if (!text) continue;
       const clip = createClip({
-        trackId: 'track-c1',
+        trackId: 'track_caption_1',
         type: 'caption',
         name: `SRT: ${text.slice(0, 16)}`,
         startTime: start,
