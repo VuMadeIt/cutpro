@@ -235,6 +235,35 @@ export async function importFilesIntoLibrary(
       } catch {
         // default 1920x1080
       }
+    } else if (file.type.startsWith('video/') && typeof document !== 'undefined') {
+      try {
+        const probeUrl = URL.createObjectURL(file);
+        try {
+          const meta = await new Promise<{ duration: number; width: number; height: number }>(
+            (resolve, reject) => {
+              const video = document.createElement('video');
+              video.preload = 'metadata';
+              video.muted = true;
+              video.onloadedmetadata = () => {
+                resolve({
+                  duration: Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 5,
+                  width: video.videoWidth || 1920,
+                  height: video.videoHeight || 1080,
+                });
+              };
+              video.onerror = () => reject(new Error('Video probe failed'));
+              video.src = probeUrl;
+            }
+          );
+          duration = meta.duration;
+          width = meta.width;
+          height = meta.height;
+        } finally {
+          URL.revokeObjectURL(probeUrl);
+        }
+      } catch {
+        // fallback 5s / 1920x1080
+      }
     }
 
     const item: LibraryItem = {
