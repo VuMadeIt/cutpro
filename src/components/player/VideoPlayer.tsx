@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useEditorStore } from '@/store/editorStore';
 import { renderCompositeFrame } from '@/lib/compositor';
+import { timelineAudioPlayback } from '@/lib/audioPlayback';
 import { formatTimecode } from '@/lib/timecode';
 
 export function VideoPlayer() {
@@ -90,13 +91,24 @@ export function VideoPlayer() {
           settings: cur.settings,
           drawGuides: true,
         });
+        timelineAudioPlayback.sync({
+          isPlaying: cur.isPlaying,
+          playhead: cur.playhead,
+          playbackRate: cur.playbackRate,
+          tracks: cur.tracks,
+          clips: cur.clips,
+          assets: cur.assets,
+        });
       }
 
       rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      timelineAudioPlayback.pauseAll();
+    };
   }, []);
 
   // Re-render immediately whenever state changes while paused
