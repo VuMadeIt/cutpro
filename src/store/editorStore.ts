@@ -1080,12 +1080,18 @@ export const useEditorStore = create<EditorState>()(
 
     addMarker: (marker) =>
       set((s) => {
+        s.past.push(cloneHistory(s));
+        if (s.past.length > MAX_HISTORY) s.past.shift();
+        s.future = [];
         s.markers.push({ ...marker, id: createId('mkr') });
         s.markers.sort((a, b) => a.time - b.time);
       }),
 
     removeMarker: (id) =>
       set((s) => {
+        s.past.push(cloneHistory(s));
+        if (s.past.length > MAX_HISTORY) s.past.shift();
+        s.future = [];
         s.markers = s.markers.filter((m) => m.id !== id);
       }),
 
