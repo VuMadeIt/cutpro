@@ -113,6 +113,7 @@ export function CaptionsPanel() {
   const srtInputRef = useRef<HTMLInputElement>(null);
 
   const clips = useEditorStore((s) => s.clips);
+  const selectedClipIds = useEditorStore((s) => s.selectedClipIds);
   const assets = useEditorStore((s) => s.assets);
   const transcript = useEditorStore((s) => s.transcript);
   const elevenLabs = useEditorStore((s) => s.elevenLabs);
@@ -408,13 +409,14 @@ export function CaptionsPanel() {
             <button
               type="button"
               onClick={async () => {
-                const sample = captionClips[0]?.textData;
+                const selectedCaption = captionClips.find((c) => selectedClipIds.includes(c.id));
+                const sample = (selectedCaption ?? captionClips[0])?.textData;
                 if (!sample) {
                   setToast('Select or generate a caption clip first to save its style');
                   return;
                 }
                 const saved = await saveCustomCaptionPresetToLibrary(
-                  `My ${CAPTION_STYLE_PRESETS[selectedStyle].label}`,
+                  `My ${CAPTION_STYLE_PRESETS[sample.captionStyle ?? selectedStyle]?.label ?? 'Caption Style'}`,
                   sample
                 );
                 setToast(
