@@ -970,13 +970,23 @@ export function renderCompositeFrame(params: {
 
       if (!drewSource) {
         targetCtx.translate(-w / 2, -h / 2);
-        drawProceduralScene(
-          targetCtx,
-          asset?.proceduralKind ?? 'podcast-cam',
-          w,
-          h,
-          sourceTime
-        );
+        if (asset?.proceduralKind) {
+          drawProceduralScene(targetCtx, asset.proceduralKind, w, h, sourceTime);
+        } else {
+          targetCtx.fillStyle = '#14141d';
+          targetCtx.fillRect(0, 0, w, h);
+          targetCtx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+          targetCtx.lineWidth = Math.max(2, w * 0.003);
+          targetCtx.strokeRect(w * 0.12, h * 0.28, w * 0.76, h * 0.44);
+          targetCtx.fillStyle = '#f43f5e';
+          targetCtx.font = `700 ${Math.round(h * 0.042)}px Inter, sans-serif`;
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.fillText('MEDIA OFFLINE — RELINK FILE', w / 2, h * 0.46);
+          targetCtx.fillStyle = '#a1a1b5';
+          targetCtx.font = `500 ${Math.round(h * 0.026)}px Inter, sans-serif`;
+          targetCtx.fillText(clip.name, w / 2, h * 0.55);
+        }
         targetCtx.translate(w / 2, h / 2);
       }
 
