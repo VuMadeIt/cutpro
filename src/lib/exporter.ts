@@ -148,11 +148,10 @@ export async function exportTimelineVideo(params: {
 
   // Optional direct-to-disk FileSystemWritableFileStream for 10hr+ zero-RAM exports
   let fileWritable: FileSystemWritableFileStream | null = null;
-  if (
-    exportSettings.useStreamingDiskWrite &&
-    typeof window !== 'undefined' &&
-    'showSaveFilePicker' in window
-  ) {
+  if (exportSettings.useStreamingDiskWrite) {
+    if (typeof window === 'undefined' || !('showSaveFilePicker' in window)) {
+      throw new Error('Streaming disk write requires a browser with File System Access API (Chrome/Edge).');
+    }
     try {
       const picker = window.showSaveFilePicker as (opts: unknown) => Promise<FileSystemFileHandle>;
       const handle = await picker({
@@ -165,8 +164,19 @@ export async function exportTimelineVideo(params: {
         ],
       });
       fileWritable = await handle.createWritable();
-    } catch {
-      fileWritable = null;
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        onProgress({
+          frame: 0,
+          totalFrames,
+          percent: 0,
+          elapsedSec: 0,
+          etaSec: 0,
+          stage: 'cancelled',
+        });
+        return { filename };
+      }
+      throw err;
     }
   }
 
@@ -201,8 +211,9 @@ export async function exportTimelineVideo(params: {
         },
       });
 
+      const avcCodec = width * height > 1920 * 1080 ? 'avc1.640033' : 'avc1.4d002a';
       encoder.configure({
-        codec: 'avc1.4d002a',
+        codec: avcCodec,
         width,
         height,
         bitrate,
