@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Mic, Music2, Play, Plus, Sparkles, Square, Volume2, Wand2 } from 'lucide-react';
 import { useEditorStore } from '@/store/editorStore';
 import { BUILT_IN_AUDIO_PRESETS, synthesizeAudioPresetWav } from '@/lib/audioSynth';
@@ -24,6 +24,17 @@ export function AudioPanel() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        mediaRecorderRef.current.stop();
+      }
+      if (previewAudioRef.current) {
+        previewAudioRef.current.pause();
+      }
+    };
+  }, []);
 
   const playhead = useEditorStore((s) => s.playhead);
   const elevenLabs = useEditorStore((s) => s.elevenLabs);
