@@ -200,6 +200,7 @@ export function TimelineTrackLane({
   };
 
   const handleClipMouseDown = (e: React.MouseEvent, clip: Clip) => {
+    if (activeTool === 'hand') return;
     e.stopPropagation();
     if (track.locked) return;
 
@@ -330,6 +331,7 @@ export function TimelineTrackLane({
         return (
           <div
             key={clip.id}
+            onClick={(e) => e.stopPropagation()}
             onMouseDown={(e) => handleClipMouseDown(e, clip)}
             style={{ left: `${left}px`, width: `${width}px` }}
             className={`group absolute top-1 bottom-1 rounded-md border overflow-hidden transition-shadow ${
@@ -338,7 +340,13 @@ export function TimelineTrackLane({
               selected
                 ? 'border-[#00e5ff] ring-1 ring-[#00e5ff] z-10 shadow-lg'
                 : `${colors.border} hover:brightness-115`
-            } ${activeTool === 'razor' ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'}`}
+            } ${
+              activeTool === 'razor'
+                ? 'cursor-crosshair'
+                : activeTool === 'hand'
+                  ? 'cursor-grab'
+                  : 'cursor-grab active:cursor-grabbing'
+            }`}
           >
             {/* Audio / Video Waveform Bars */}
             {peaks && (clip.type === 'audio' || clip.type === 'video') && width > 36 && (

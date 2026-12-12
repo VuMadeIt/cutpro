@@ -17,6 +17,7 @@ export function Timeline() {
   const playhead = useEditorStore((s) => s.playhead);
   const pixelsPerSecond = useEditorStore((s) => s.pixelsPerSecond);
   const scrollLeft = useEditorStore((s) => s.scrollLeft);
+  const activeTool = useEditorStore((s) => s.activeTool);
   const setPlayhead = useEditorStore((s) => s.setPlayhead);
   const setPixelsPerSecond = useEditorStore((s) => s.setPixelsPerSecond);
   const setScrollLeft = useEditorStore((s) => s.setScrollLeft);
@@ -41,8 +42,26 @@ export function Timeline() {
   // Total virtual canvas duration: project duration + generous breathing room
   const projectDuration = getProjectDuration();
   const displayDuration = Math.max(60, projectDuration * 1.25 + 15);
-  // Cap raw DOM width cleanly while preserving 10-hour zoom via logarithmic pixelsPerSecond
-  const totalWidth = Math.max(viewportWidth + 200, Math.min(250_000, displayDuration * pixelsPerSecond));
+  // Up to 12M px covers 10+ hours even at 330 px/s without cutting off ruler/lanes
+  const totalWidth = Math.max(viewportWidth + 200, Math.min(12_000_000, displayDuration * pixelsPerSecond));
+
+  const handleViewportMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (activeTool !== 'hand') return;
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    e.preventDefault();
+    const startX = e.clientX;
+    const startScroll = el.scrollLeft;
+    const onMove = (ev: MouseEvent) => {
+      el.scrollLeft = Math.max(0, startScroll - (ev.clientX - startX));
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  };
 
   const handleFitToView = useCallback(() => {
     const dur = Math.max(10, getProjectDuration());
@@ -127,9 +146,12 @@ export function Timeline() {
         <div
           ref={scrollContainerRef}
           onWheel={handleWheel}
+          onMouseDown={handleViewportMouseDown}
           onScroll={(e) => setScrollLeft(e.currentTarget.scrollLeft)}
           onClick={() => clearSelection()}
-          className="flex-1 overflow-auto relative min-h-0"
+          className={`flex-1 overflow-auto relative min-h-0 ${
+            activeTool === 'hand' ? 'cursor-grab active:cursor-grabbing' : ''
+          }`}
         >
           <div style={{ width: `${totalWidth}px` }} className="relative min-h-full">
             {/* Sticky Ruler */}
