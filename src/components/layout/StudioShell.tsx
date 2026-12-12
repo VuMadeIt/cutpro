@@ -39,7 +39,7 @@ export function StudioShell({
   useEffect(() => {
     let cancelled = false;
     loadProjectFromIndexedDB().then((snap) => {
-      if (!cancelled && snap && snap.clips.length > 0) {
+      if (!cancelled && snap && snap.settings && Array.isArray(snap.tracks)) {
         loadSnapshot(snap);
       }
     });
@@ -48,13 +48,11 @@ export function StudioShell({
     };
   }, [loadSnapshot]);
 
-  // Debounced auto-save every 8 seconds when clips exist
+  // Auto-save every 8 seconds so edits (including empty projects) persist
   useEffect(() => {
     const timer = setInterval(() => {
       const snap = getSnapshot();
-      if (snap.clips.length > 0) {
-        void saveProjectToIndexedDB(snap);
-      }
+      void saveProjectToIndexedDB(snap);
     }, 8000);
     return () => clearInterval(timer);
   }, [getSnapshot]);
