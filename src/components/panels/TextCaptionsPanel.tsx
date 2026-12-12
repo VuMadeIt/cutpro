@@ -176,14 +176,16 @@ export function CaptionsPanel() {
   const handleAutoGenerate = async () => {
     setGenerating(true);
     try {
-      // 1. If ElevenLabs key is set and we have an imported video/audio blob, use Scribe v1
-      const mediaAsset = assets.find(
-        (a) =>
-          (a.type === 'video' || a.type === 'audio') &&
-          typeof a.objectUrl === 'string' &&
-          a.objectUrl.startsWith('blob:')
-      );
-      if (elevenLabs.apiKey.trim() && mediaAsset?.objectUrl) {
+      // 1. If ElevenLabs key is set and we have an imported video/audio clip on the timeline, use Scribe v1
+      const timelineMediaClip = clips.find((c) => {
+        if ((c.type !== 'video' && c.type !== 'audio') || !c.assetId) return false;
+        const a = assets.find((asset) => asset.id === c.assetId);
+        return Boolean(a && typeof a.objectUrl === 'string' && a.objectUrl.startsWith('blob:'));
+      });
+      const mediaAsset = timelineMediaClip
+        ? assets.find((a) => a.id === timelineMediaClip.assetId)
+        : undefined;
+      if (elevenLabs.apiKey.trim() && timelineMediaClip && mediaAsset?.objectUrl) {
         const res = await fetch(mediaAsset.objectUrl);
         const blob = await res.blob();
         const result = await transcribeWithElevenLabsScribe({
@@ -191,19 +193,34 @@ export function CaptionsPanel() {
           file: blob,
           filename: mediaAsset.name,
         });
-        const timedWords: TimedWord[] = result.words.map((w, idx) => ({
-          id: `sw-${idx}-${Date.now()}`,
-          word: w.text,
-          start: w.start,
-          end: w.end,
-          isFiller: /^(um|uh|like|actually|basically)$/i.test(w.text.replace(/[^a-z]/gi, '')),
-        }));
+        const srcStart = timelineMediaClip.sourceStart;
+        const srcEnd = srcStart + timelineMediaClip.duration * timelineMediaClip.speed;
+        const timedWords: TimedWord[] = result.words
+          .filter((w) => w.end > srcStart && w.start < srcEnd)
+          .map((w, idx) => {
+            const tlStart =
+              timelineMediaClip.startTime +
+              Math.max(0, w.start - srcStart) / timelineMediaClip.speed;
+            const tlEnd =
+              timelineMediaClip.startTime +
+              Math.min(srcEnd - srcStart, Math.max(0.05, w.end - srcStart)) /
+                timelineMediaClip.speed;
+            return {
+              id: `sw-${idx}-${Date.now()}`,
+              word: w.text,
+              start: tlStart,
+              end: Math.max(tlStart + 0.05, tlEnd),
+              isFiller: /^(um|uh|like|actually|basically)$/i.test(w.text.replace(/[^a-z]/gi, '')),
+            };
+          });
         const seg: TranscriptSegment = {
           id: `seg-scribe-${Date.now()}`,
           speaker: 'Speaker 1',
-          start: timedWords[0]?.start ?? 0,
-          end: timedWords[timedWords.length - 1]?.end ?? 5,
-          text: result.text || timedWords.map((w) => w.word).join(' '),
+          start: timedWords[0]?.start ?? timelineMediaClip.startTime,
+          end:
+            timedWords[timedWords.length - 1]?.end ??
+            timelineMediaClip.startTime + timelineMediaClip.duration,
+          text: timedWords.map((w) => w.word).join(' ') || result.text,
           words: timedWords,
           viralScore: 88,
         };
