@@ -292,7 +292,7 @@ export async function importFilesIntoLibrary(
 export async function saveCustomCaptionPresetToLibrary(
   name: string,
   textData: ClipTextData,
-  rawTags = 'custom, trahan'
+  rawTags = 'custom, captions'
 ): Promise<LibraryItem | null> {
   const item: LibraryItem = {
     id: createId('lib_cap'),

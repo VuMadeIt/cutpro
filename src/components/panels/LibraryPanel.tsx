@@ -558,7 +558,7 @@ export function LibraryPanel() {
             type="text"
             value={importTags}
             onChange={(e) => setImportTags(e.target.value)}
-            placeholder="Tags (e.g. trahan, pop, vlog)"
+            placeholder="Tags (e.g. vlog, pop, sfx)"
             className="w-full px-2.5 py-1.5 rounded-lg bg-[#0f0f15] border border-white/[0.08] text-[11px] text-white placeholder-[#5e5e72] focus:outline-none focus:border-[#00e5ff]/60"
           />
 
