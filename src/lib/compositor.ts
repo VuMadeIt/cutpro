@@ -936,7 +936,7 @@ export function renderCompositeFrame(params: {
         if (asset.type === 'video') {
           const videoEl = mediaPool.getVideoElement(asset.id);
           if (videoEl && videoEl.readyState >= 2) {
-            if (Math.abs(videoEl.currentTime - sourceTime) > 0.12) {
+            if (Math.abs(videoEl.currentTime - sourceTime) > 0.025) {
               try {
                 videoEl.currentTime = Math.min(videoEl.duration || sourceTime, sourceTime);
               } catch {
