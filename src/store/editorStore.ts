@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
+import { current, isDraft } from 'immer';
 import type {
   AspectRatioPreset,
   Clip,
@@ -195,12 +196,17 @@ export interface EditorState {
 
 const MAX_HISTORY = 100;
 
+function deepClone<T>(value: T): T {
+  const plain = isDraft(value) ? current(value) : value;
+  return JSON.parse(JSON.stringify(plain)) as T;
+}
+
 function cloneHistory(state: EditorState): HistoryEntry {
   return {
-    tracks: structuredClone(state.tracks),
-    clips: structuredClone(state.clips),
-    markers: structuredClone(state.markers),
-    transcript: structuredClone(state.transcript),
+    tracks: deepClone(state.tracks),
+    clips: deepClone(state.clips),
+    markers: deepClone(state.markers),
+    transcript: deepClone(state.transcript),
   };
 }
 
@@ -569,7 +575,7 @@ export const useEditorStore = create<EditorState>()(
         for (const clip of splittable) {
           const leftDur = t - clip.startTime;
           const rightDur = clip.duration - leftDur;
-          const rightClip: Clip = structuredClone(clip);
+          const rightClip: Clip = deepClone(clip);
           rightClip.id = createId('clip');
           rightClip.startTime = t;
           rightClip.duration = rightDur;
@@ -690,7 +696,7 @@ export const useEditorStore = create<EditorState>()(
               // Cut is strictly inside clip -> split into left + right, ripple right
               const leftDur = start - cStart;
               const rightDur = cEnd - end;
-              const rightClip: Clip = structuredClone(clip);
+              const rightClip: Clip = deepClone(clip);
               rightClip.id = createId('clip');
               rightClip.startTime = start;
               rightClip.duration = rightDur;
@@ -748,7 +754,7 @@ export const useEditorStore = create<EditorState>()(
         for (const id of s.selectedClipIds) {
           const orig = s.clips.find((c) => c.id === id);
           if (!orig) continue;
-          const dup: Clip = structuredClone(orig);
+          const dup: Clip = deepClone(orig);
           dup.id = createId('clip');
           dup.startTime = orig.startTime + orig.duration;
           dup.name = `${orig.name} (Copy)`;
@@ -782,7 +788,7 @@ export const useEditorStore = create<EditorState>()(
 
         const freezeDur = 3;
         const localT = s.playhead - target.startTime;
-        const freezeClip: Clip = structuredClone(target);
+        const freezeClip: Clip = deepClone(target);
         freezeClip.id = createId('clip');
         freezeClip.name = `${target.name} (Freeze)`;
         freezeClip.startTime = s.playhead;
@@ -792,7 +798,7 @@ export const useEditorStore = create<EditorState>()(
 
         // Shift clips after playhead on same track
         if (localT > 0.05 && localT < target.duration - 0.05) {
-          const rightClip: Clip = structuredClone(target);
+          const rightClip: Clip = deepClone(target);
           rightClip.id = createId('clip');
           rightClip.startTime = s.playhead + freezeDur;
           rightClip.duration = target.duration - localT;
@@ -846,7 +852,7 @@ export const useEditorStore = create<EditorState>()(
           sourceStart: videoClip.sourceStart,
           sourceDuration: videoClip.sourceDuration,
         });
-        audioClip.audio = structuredClone(videoClip.audio);
+        audioClip.audio = deepClone(videoClip.audio);
         audioClip.speed = videoClip.speed;
         videoClip.audio.muted = true;
         s.clips.push(audioClip);
@@ -961,8 +967,8 @@ export const useEditorStore = create<EditorState>()(
         if (!c) return;
         c.speedCurvePreset = preset;
         c.speedCurvePoints = points
-          ? structuredClone(points)
-          : structuredClone(SPEED_CURVE_PRESETS[preset]);
+          ? deepClone(points)
+          : deepClone(SPEED_CURVE_PRESETS[preset]);
       }),
 
     addClipEffect: (clipId, effectType) =>
@@ -1116,21 +1122,21 @@ export const useEditorStore = create<EditorState>()(
     getSnapshot: () => {
       const s = get();
       return {
-        settings: structuredClone(s.settings),
-        tracks: structuredClone(s.tracks),
-        clips: structuredClone(s.clips),
-        markers: structuredClone(s.markers),
-        transcript: structuredClone(s.transcript),
+        settings: deepClone(s.settings),
+        tracks: deepClone(s.tracks),
+        clips: deepClone(s.clips),
+        markers: deepClone(s.markers),
+        transcript: deepClone(s.transcript),
       };
     },
 
     loadSnapshot: (snapshot) =>
       set((s) => {
-        s.settings = structuredClone(snapshot.settings);
-        s.tracks = structuredClone(snapshot.tracks);
-        s.clips = structuredClone(snapshot.clips);
-        s.markers = structuredClone(snapshot.markers);
-        s.transcript = structuredClone(snapshot.transcript);
+        s.settings = deepClone(snapshot.settings);
+        s.tracks = deepClone(snapshot.tracks);
+        s.clips = deepClone(snapshot.clips);
+        s.markers = deepClone(snapshot.markers);
+        s.transcript = deepClone(snapshot.transcript);
         s.selectedClipIds = [];
         s.playhead = 0;
         s.isPlaying = false;
