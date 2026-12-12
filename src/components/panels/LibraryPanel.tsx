@@ -222,26 +222,26 @@ export function LibraryPanel() {
       setKeyframe(target.id, 'rotation', Math.min(target.duration, rel + 0.3), 0, 'easeInOut');
     }
 
-    const sfxId = withShake ? 'sfx-gaming-ping' : 'sfx-trahan-vineboom';
-    const sfxName = withShake ? 'Voice Chat Ping' : 'Deadpan Boom';
-    const { blob, waveform, duration } = synthesizeAudioPresetWav(sfxId);
-    const objectUrl = URL.createObjectURL(blob);
-    const asset: MediaAsset = {
-      id: `asset-move-${Date.now()}`,
-      name: sfxName,
-      type: 'audio',
-      mimeType: 'audio/wav',
-      fileSize: blob.size,
-      width: 0,
-      height: 0,
-      fps: 0,
-      duration,
-      objectUrl,
-      waveformPeaks: waveform,
-      createdAt: Date.now(),
-    };
     const audioTrackId = resolveTrackId('track_audio_1', 'audio');
     if (audioTrackId) {
+      const sfxId = withShake ? 'sfx-gaming-ping' : 'sfx-trahan-vineboom';
+      const sfxName = withShake ? 'Voice Chat Ping' : 'Deadpan Boom';
+      const { blob, waveform, duration } = synthesizeAudioPresetWav(sfxId);
+      const objectUrl = URL.createObjectURL(blob);
+      const asset: MediaAsset = {
+        id: `asset-move-${Date.now()}`,
+        name: sfxName,
+        type: 'audio',
+        mimeType: 'audio/wav',
+        fileSize: blob.size,
+        width: 0,
+        height: 0,
+        fps: 0,
+        duration,
+        objectUrl,
+        waveformPeaks: waveform,
+        createdAt: Date.now(),
+      };
       addAsset(asset);
       addClip(
         createClip({
@@ -254,11 +254,17 @@ export function LibraryPanel() {
           sourceDuration: duration,
         })
       );
+      setToast(
+        withShake ? 'Added 1.24× Chaotic Shake Zoom + Ping SFX' : 'Added 1.18× Deadpan Punch-In + Boom SFX',
+        'success'
+      );
+    } else {
+      setToast(
+        withShake
+          ? 'Added 1.24× Chaotic Shake Zoom (no unlocked audio track for SFX)'
+          : 'Added 1.18× Deadpan Punch-In (no unlocked audio track for SFX)'
+      );
     }
-    setToast(
-      withShake ? 'Added 1.24× Chaotic Shake Zoom + Ping SFX' : 'Added 1.18× Deadpan Punch-In + Boom SFX',
-      'success'
-    );
   };
 
   const handleDropStamp = (
