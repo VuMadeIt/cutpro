@@ -595,9 +595,27 @@ function drawTextOrCaptionClip(
   }
 
   // Word-level Hormozi / Karaoke highlight rendering
-  const words = td.words && td.words.length > 0 ? td.words : null;
-  if (words && (td.animation === 'hormozi' || td.animation === 'karaoke')) {
-    const tokens = words.map((wd) => ({
+  const rawWordsJoined = td.words?.map((w) => w.word).join(' ').trim();
+  const hasSyncedWords =
+    Boolean(td.words && td.words.length > 0 && rawWordsJoined === td.text.trim());
+  const effectiveWords = hasSyncedWords
+    ? td.words!
+    : td.text
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((word, idx, arr) => {
+          const step = clip.duration / Math.max(1, arr.length);
+          return {
+            id: `w-${idx}`,
+            word,
+            start: clip.startTime + idx * step,
+            end: clip.startTime + (idx + 1) * step,
+          };
+        });
+
+  if (effectiveWords.length > 0 && (td.animation === 'hormozi' || td.animation === 'karaoke')) {
+    const tokens = effectiveWords.map((wd) => ({
       text: td.uppercase ? wd.word.toUpperCase() : wd.word,
       active: playhead >= wd.start && playhead <= wd.end,
       spoken: playhead >= wd.start,
