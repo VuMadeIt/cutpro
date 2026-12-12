@@ -101,27 +101,28 @@ export function TopHeader({ onLoadDemo }: TopHeaderProps) {
   };
 
   return (
-    <header className="h-11 shrink-0 bg-[#141418] border-b border-[#24242d] px-3 flex items-center justify-between gap-2 text-xs">
+    <header className="h-12 shrink-0 bg-[#101016]/95 backdrop-blur-md border-b border-white/[0.06] px-3.5 flex items-center justify-between gap-2 text-xs">
       {/* Left: Brand + Project Name + File IO */}
-      <div className="flex items-center gap-2 min-w-0 overflow-x-auto">
-        <div className="flex items-center gap-1.5 shrink-0">
-          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-[#00e5ff] to-[#6366f1] flex items-center justify-center text-[#09090b] font-black shadow-sm">
-            <Scissors className="w-3.5 h-3.5 stroke-[2.5]" />
+      <div className="flex items-center gap-2 min-w-0 flex-1">
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#00e5ff] via-[#38bdf8] to-[#6366f1] flex items-center justify-center text-[#09090d] font-black shadow-[0_2px_12px_rgba(0,229,255,0.28)]">
+            <Scissors className="w-3.5 h-3.5 stroke-[2.6]" />
           </div>
-          <span className="font-bold tracking-tight text-sm text-white">CutPro</span>
-          <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#00e5ff]/15 text-[#00e5ff] border border-[#00e5ff]/30">
-            Pro
+          <span className="hidden sm:inline font-bold tracking-tight text-sm text-white">CutPro</span>
+          <span className="hidden sm:inline-flex px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider rounded-md bg-[#00e5ff]/12 text-[#00e5ff] border border-[#00e5ff]/25">
+            Studio
           </span>
         </div>
 
-        <div className="h-4 w-px bg-[#262632] shrink-0" />
+        <div className="h-4 w-px bg-white/[0.08] shrink-0" />
 
+        <div className="flex items-center gap-1.5 min-w-[88px] flex-1 overflow-x-auto">
         <input
           aria-label="Project Name"
           type="text"
           value={settings.name}
           onChange={(e) => updateProjectSettings({ name: e.target.value })}
-          className="bg-transparent hover:bg-[#1f1f27] focus:bg-[#1f1f27] focus:outline-none focus:ring-1 focus:ring-[#00e5ff]/60 rounded px-2 py-1 text-xs font-medium text-[#e4e4ec] w-24 sm:w-40 shrink-0 truncate"
+          className="bg-transparent hover:bg-[#1f1f27] focus:bg-[#1f1f27] focus:outline-none focus:ring-1 focus:ring-[#00e5ff]/60 rounded px-2 py-1 text-xs font-medium text-[#e4e4ec] w-24 sm:w-36 shrink-0 truncate"
         />
 
         <div className="flex items-center gap-1 shrink-0">
@@ -166,9 +167,10 @@ export function TopHeader({ onLoadDemo }: TopHeaderProps) {
             className="px-2.5 py-1 rounded bg-[#1f1f2a] hover:bg-[#282838] border border-[#323244] text-[#d4d4e2] hover:text-white flex items-center gap-1.5 transition-colors shrink-0"
           >
             <Sparkles className="w-3 h-3 text-[#00e5ff]" />
-            <span>Load Demo Edit</span>
+            <span>Load Demo</span>
           </button>
         )}
+        </div>
       </div>
 
       {/* Center: Canvas Ratio, Safe Zones, 10hr Streaming Badge */}
@@ -271,7 +273,7 @@ export function TopHeader({ onLoadDemo }: TopHeaderProps) {
         <button
           type="button"
           onClick={() => setExportModalOpen(true)}
-          className="ml-1 px-3.5 py-1.5 rounded-md bg-[#00e5ff] hover:bg-[#33ecff] text-[#09090b] font-bold text-xs flex items-center gap-1.5 shadow-[0_0_16px_rgba(0,229,255,0.28)] transition-all cursor-pointer"
+          className="ml-1 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#00e5ff] to-[#38bdf8] hover:from-[#38ecff] hover:to-[#60a5fa] text-[#09090d] font-bold text-xs flex items-center gap-1.5 shadow-[0_0_20px_rgba(0,229,255,0.28)] transition-all cursor-pointer"
         >
           <Download className="w-3.5 h-3.5 stroke-[2.5]" />
           <span>Export</span>

@@ -87,7 +87,7 @@ export function StudioShell({
   }, [draggingDivider]);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#0d0d10] text-[#f4f4f6] overflow-hidden select-none">
+    <div className="h-screen w-screen flex flex-col bg-[#09090d] text-[#f4f4f8] overflow-hidden select-none">
       <TopHeader onLoadDemo={onLoadDemo} />
 
       {/* Top 3-pane workspace: Left Rail + Drawer | Center Player | Right Inspector */}
@@ -95,14 +95,14 @@ export function StudioShell({
         <LeftNavRail />
 
         {/* Left Asset / Tool Drawer */}
-        <aside className="w-[295px] shrink-0 bg-[#141418] border-r border-[#24242d] flex flex-col min-h-0 overflow-hidden">
+        <aside className="w-[304px] shrink-0 bg-[#111117] border-r border-white/[0.06] flex flex-col min-h-0 overflow-hidden">
           {leftDrawer ?? (
             <div className="p-4 text-xs text-[#8c8c9e]">Studio panel loading...</div>
           )}
         </aside>
 
         {/* Center Video Preview Player */}
-        <main className="flex-1 min-w-0 bg-[#0d0d10] flex flex-col min-h-0 overflow-hidden">
+        <main className="flex-1 min-w-0 bg-[#09090d] flex flex-col min-h-0 overflow-hidden">
           {player ?? (
             <div className="flex-1 flex items-center justify-center text-xs text-[#6c6c7c]">
               Preview canvas ready
@@ -111,7 +111,7 @@ export function StudioShell({
         </main>
 
         {/* Right Property Inspector */}
-        <aside className="w-[310px] shrink-0 bg-[#141418] border-l border-[#24242d] flex flex-col min-h-0 overflow-hidden">
+        <aside className="w-[316px] shrink-0 bg-[#111117] border-l border-white/[0.06] flex flex-col min-h-0 overflow-hidden">
           {inspector ?? (
             <div className="p-4 text-xs text-[#8c8c9e]">Inspector ready</div>
           )}
@@ -123,15 +123,17 @@ export function StudioShell({
         role="separator"
         aria-orientation="horizontal"
         onMouseDown={() => setDraggingDivider(true)}
-        className={`h-1.5 shrink-0 cursor-row-resize transition-colors ${
-          draggingDivider ? 'bg-[#00e5ff]' : 'bg-[#1c1c24] hover:bg-[#00e5ff]/50'
+        className={`h-1.5 shrink-0 cursor-row-resize flex items-center justify-center transition-colors ${
+          draggingDivider ? 'bg-[#00e5ff]/70' : 'bg-[#13131b] hover:bg-[#00e5ff]/35'
         }`}
-      />
+      >
+        <div className="w-10 h-[2px] rounded-full bg-white/[0.14]" />
+      </div>
 
       {/* Bottom Multi-Track Timeline */}
       <section
         style={{ height: `${timelineHeight}px` }}
-        className="shrink-0 bg-[#121216] flex flex-col min-h-0 overflow-hidden"
+        className="shrink-0 bg-[#0e0e14] flex flex-col min-h-0 overflow-hidden"
       >
         {timeline ?? (
           <div className="p-4 text-xs text-[#6c6c7c]">Timeline ready</div>
@@ -145,12 +147,12 @@ export function StudioShell({
       {toast && (
         <div
           role="status"
-          className={`fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-lg text-xs font-medium shadow-xl border backdrop-blur-md ${
+          className={`fixed bottom-4 right-4 z-50 px-3.5 py-2.5 rounded-xl text-xs font-medium shadow-2xl border backdrop-blur-xl ${
             toast.kind === 'error'
-              ? 'bg-[#2c1218]/95 border-[#f43f5e]/50 text-[#fda4af]'
+              ? 'bg-[#2a1016]/95 border-[#f43f5e]/45 text-[#fda4af]'
               : toast.kind === 'success'
-                ? 'bg-[#0f261b]/95 border-[#22c55e]/50 text-[#86efac]'
-                : 'bg-[#1b1b24]/95 border-[#00e5ff]/40 text-[#e4e4ec]'
+                ? 'bg-[#0d2419]/95 border-[#22c55e]/45 text-[#86efac]'
+                : 'bg-[#171722]/95 border-[#00e5ff]/35 text-[#f4f4f8]'
           }`}
         >
           {toast.message}

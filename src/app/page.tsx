@@ -3,6 +3,7 @@
 import React from 'react';
 import { StudioShell } from '@/components/layout/StudioShell';
 import { MediaPanel } from '@/components/panels/MediaPanel';
+import { LibraryPanel } from '@/components/panels/LibraryPanel';
 import { AudioPanel } from '@/components/panels/AudioPanel';
 import { CaptionsPanel, TextPanel } from '@/components/panels/TextCaptionsPanel';
 import { StanleyStudioPanel } from '@/components/panels/StanleyStudioPanel';
@@ -25,7 +26,8 @@ export default function HomePage() {
   const activeLeftTab = useEditorStore((s) => s.activeLeftTab);
 
   let leftDrawer: React.ReactNode = <MediaPanel />;
-  if (activeLeftTab === 'audio') leftDrawer = <AudioPanel />;
+  if (activeLeftTab === 'library') leftDrawer = <LibraryPanel />;
+  else if (activeLeftTab === 'audio') leftDrawer = <AudioPanel />;
   else if (activeLeftTab === 'text') leftDrawer = <TextPanel />;
   else if (activeLeftTab === 'captions') leftDrawer = <CaptionsPanel />;
   else if (activeLeftTab === 'stanley') leftDrawer = <StanleyStudioPanel />;
