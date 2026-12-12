@@ -35,9 +35,10 @@ export function resolveExportDimensions(
   aspectH: number
 ): { width: number; height: number } {
   const shortSideMap: Record<ExportSettings['resolution'], number> = {
+    '480p': 480,
     '720p': 720,
     '1080p': 1080,
-    '1440p': 1440,
+    '2k': 1440,
     '4k': 2160,
   };
   const shortSide = shortSideMap[resolution] ?? 1080;
@@ -181,7 +182,7 @@ export async function exportTimelineVideo(params: {
 
   // WebCodecs hardware-accelerated offline frame-by-frame encoder (supports 4K60 & 10hr+ disk streaming)
   if (typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined') {
-    const bitrate = Math.max(1, exportSettings.videoBitrateMbps) * 1_000_000;
+    const bitrate = Math.max(1, exportSettings.bitrateMbps) * 1_000_000;
 
     if (format === 'mp4') {
       const target = fileWritable

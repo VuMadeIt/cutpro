@@ -28,9 +28,8 @@ export function ExportModal() {
     format: 'mp4',
     resolution: '1080p',
     fps: 30,
-    videoBitrateMbps: 12,
-    audioBitrateKbps: 192,
-    includeCaptionsBurnIn: true,
+    bitrateMbps: 12,
+    quality: 'high',
     useStreamingDiskWrite: false,
     exportRange: 'full',
   });
@@ -49,7 +48,7 @@ export function ExportModal() {
       : projectDur;
   const duration = Math.max(0.5, rangeEnd - rangeStart);
   const dims = resolveExportDimensions(exportCfg.resolution, settings.width, settings.height);
-  const estBytes = Math.round(((exportCfg.videoBitrateMbps * 1_000_000) / 8) * duration);
+  const estBytes = Math.round(((exportCfg.bitrateMbps * 1_000_000) / 8) * duration);
   const isRunning =
     progress !== null &&
     (progress.stage === 'preparing' ||
@@ -152,9 +151,10 @@ export function ExportModal() {
                 }
                 className="w-full bg-[#0e0e14] border border-[#2c2c38] rounded-lg px-2 py-2 text-xs text-white"
               >
+                <option value="480p">480p SD</option>
                 <option value="720p">720p HD</option>
                 <option value="1080p">1080p Full HD</option>
-                <option value="1440p">2K 1440p</option>
+                <option value="2k">2K 1440p</option>
                 <option value="4k">4K UHD</option>
               </select>
             </div>
@@ -179,7 +179,7 @@ export function ExportModal() {
           <div className="space-y-1">
             <div className="flex items-center justify-between text-[11px]">
               <span className="text-[#a1a1b0]">Video Bitrate</span>
-              <span className="font-mono text-white">{exportCfg.videoBitrateMbps} Mbps</span>
+              <span className="font-mono text-white">{exportCfg.bitrateMbps} Mbps</span>
             </div>
             <input
               type="range"
@@ -187,9 +187,9 @@ export function ExportModal() {
               min={2}
               max={40}
               step={1}
-              value={exportCfg.videoBitrateMbps}
+              value={exportCfg.bitrateMbps}
               onChange={(e) =>
-                setExportCfg({ ...exportCfg, videoBitrateMbps: Number(e.target.value) })
+                setExportCfg({ ...exportCfg, bitrateMbps: Number(e.target.value) })
               }
               className="w-full"
             />
