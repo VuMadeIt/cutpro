@@ -113,6 +113,8 @@ export function CaptionsPanel() {
   const elevenLabs = useEditorStore((s) => s.elevenLabs);
   const setTranscript = useEditorStore((s) => s.setTranscript);
   const addClip = useEditorStore((s) => s.addClip);
+  const selectClips = useEditorStore((s) => s.selectClips);
+  const deleteSelectedClips = useEditorStore((s) => s.deleteSelectedClips);
   const updateClipText = useEditorStore((s) => s.updateClipText);
   const setToast = useEditorStore((s) => s.setToast);
 
@@ -121,6 +123,16 @@ export function CaptionsPanel() {
     .sort((a, b) => a.startTime - b.startTime);
 
   const buildCaptionsFromWords = (words: TimedWord[], style: CaptionStylePreset) => {
+    // Replace existing captions so Auto Captions never creates overlapping duplicate cues
+    const existingIds = useEditorStore
+      .getState()
+      .clips.filter((c) => c.type === 'caption')
+      .map((c) => c.id);
+    if (existingIds.length > 0) {
+      selectClips(existingIds);
+      deleteSelectedClips(false);
+    }
+
     const preset = CAPTION_STYLE_PRESETS[style];
     // Group into snappy 3-5 word CapCut Pro phrases
     const chunkSize = 4;
