@@ -203,10 +203,10 @@ export function StickersPanel() {
   const setToast = useEditorStore((s) => s.setToast);
 
   const overlayTrackId =
-    tracks.find((t) => t.id === 'track_overlay_1')?.id ??
-    tracks.find((t) => t.type === 'video' && !t.isMain)?.id ??
-    tracks.find((t) => t.type === 'video')?.id ??
-    'track_overlay_1';
+    tracks.find((t) => t.id === 'track_overlay_1' && !t.locked)?.id ??
+    tracks.find((t) => t.type === 'video' && !t.isMain && !t.locked)?.id ??
+    tracks.find((t) => t.type === 'video' && !t.locked)?.id ??
+    null;
 
   return (
     <div className="flex-1 overflow-y-auto p-2.5 grid grid-cols-2 gap-2 content-start">
@@ -215,6 +215,10 @@ export function StickersPanel() {
           key={st.stickerId}
           type="button"
           onClick={() => {
+            if (!overlayTrackId) {
+              setToast('Unlock a video track to add stickers');
+              return;
+            }
             const stickerClip = createClip({
               trackId: overlayTrackId,
               type: 'sticker',
