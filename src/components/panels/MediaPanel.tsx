@@ -253,6 +253,13 @@ export function MediaPanel() {
                     <button
                       type="button"
                       onClick={() => {
+                        const inUse = useEditorStore
+                          .getState()
+                          .clips.some((c) => c.assetId === asset.id);
+                        if (inUse) {
+                          setToast('Remove timeline clips using this asset first', 'error');
+                          return;
+                        }
                         mediaPool.revoke(asset.id);
                         removeAsset(asset.id);
                       }}

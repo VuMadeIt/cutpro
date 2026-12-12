@@ -22,6 +22,14 @@ function makeWaveform(count: number, pattern: 'speech' | 'beat' | 'sfx'): number
 
 export function loadDemoStudioProject() {
   const store = useEditorStore.getState();
+  if (
+    store.clips.length > 0 &&
+    typeof window !== 'undefined' &&
+    typeof window.confirm === 'function' &&
+    !window.confirm('Replace current project with the CapCut Pro demo edit?')
+  ) {
+    return;
+  }
   store.resetProject();
 
   store.updateProjectSettings({
