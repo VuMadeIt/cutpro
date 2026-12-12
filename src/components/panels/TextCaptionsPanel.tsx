@@ -123,6 +123,8 @@ export function CaptionsPanel() {
     .sort((a, b) => a.startTime - b.startTime);
 
   const buildCaptionsFromWords = (words: TimedWord[], style: CaptionStylePreset) => {
+    if (words.length === 0) return 0;
+
     // Replace existing captions so Auto Captions never creates overlapping duplicate cues
     const existingIds = useEditorStore
       .getState()
