@@ -380,6 +380,7 @@ function applyPostEffects(
   localTime: number
 ) {
   // Vignette & Fade & LUT Tint
+  const baseAlpha = ctx.globalAlpha;
   const grade = clip.colorGrade;
   const activeLutId = grade.lutId ?? clip.filterId;
   if (activeLutId) {
@@ -387,7 +388,8 @@ function applyPostEffects(
     if (lut?.tintColor && lut.tintOpacity) {
       ctx.save();
       ctx.globalCompositeOperation = lut.tintBlend ?? 'soft-light';
-      ctx.globalAlpha = lut.tintOpacity * ((grade.lutId ? grade.lutIntensity : clip.filterIntensity) / 100);
+      ctx.globalAlpha =
+        baseAlpha * lut.tintOpacity * ((grade.lutId ? grade.lutIntensity : clip.filterIntensity) / 100);
       ctx.fillStyle = lut.tintColor;
       ctx.fillRect(0, 0, w, h);
       ctx.restore();
