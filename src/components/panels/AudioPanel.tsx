@@ -14,6 +14,7 @@ import type { MediaAsset } from '@/types/editor';
 
 export function AudioPanel() {
   const [subTab, setSubTab] = useState<'library' | 'tts' | 'sfx-ai' | 'record'>('library');
+  const [soundFilter, setSoundFilter] = useState<'trahan' | 'all' | 'SFX' | 'Music'>('trahan');
   const [ttsText, setTtsText] = useState(
     'This 10-hour editing workflow runs completely in your browser at zero monthly cost.'
   );
@@ -190,37 +191,78 @@ export function AudioPanel() {
       </div>
 
       <div className="flex-1 overflow-y-auto p-2.5 space-y-2">
-        {subTab === 'library' &&
-          BUILT_IN_AUDIO_PRESETS.map((p) => (
-            <div
-              key={p.id}
-              className="p-2 rounded-lg bg-[#1b1b24] border border-[#2a2a38] flex items-center gap-2"
-            >
-              <button
-                type="button"
-                onClick={() => handlePreviewPreset(p.id)}
-                className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 cursor-pointer"
-                style={{ backgroundColor: `${p.accent}25`, color: p.accent }}
-                title="Preview sound"
-              >
-                <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-              </button>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-white truncate">{p.name}</p>
-                <p className="text-[10px] text-[#7c7c8e]">
-                  {p.category} • {p.duration.toFixed(1)}s{p.bpm ? ` • ${p.bpm} BPM` : ''}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleAddPreset(p.id, p.name)}
-                className="p-1.5 rounded bg-[#242432] hover:bg-[#00e5ff] text-[#c8c8d4] hover:text-[#09090b] transition-colors cursor-pointer"
-                title="Add to Timeline"
-              >
-                <Plus className="w-3.5 h-3.5" />
-              </button>
+        {subTab === 'library' && (
+          <>
+            <div className="flex items-center gap-1 pb-1">
+              {(
+                [
+                  { id: 'trahan', label: '★ Trahan Pack' },
+                  { id: 'all', label: 'All' },
+                  { id: 'SFX', label: 'SFX' },
+                  { id: 'Music', label: 'Songs' },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setSoundFilter(f.id)}
+                  className={`px-2 py-1 rounded-full text-[10px] font-medium transition-colors cursor-pointer ${
+                    soundFilter === f.id
+                      ? f.id === 'trahan'
+                        ? 'bg-[#fbbf24] text-[#09090b] font-bold'
+                        : 'bg-[#00e5ff] text-[#09090b] font-semibold'
+                      : 'bg-white/[0.04] text-[#9494a8] hover:text-white'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
             </div>
-          ))}
+
+            {BUILT_IN_AUDIO_PRESETS.filter((p) => {
+              if (soundFilter === 'trahan') return p.pack === 'trahan';
+              if (soundFilter === 'SFX' || soundFilter === 'Music') return p.category === soundFilter;
+              return true;
+            }).map((p) => (
+              <div
+                key={p.id}
+                className="p-2 rounded-lg bg-[#181822] hover:bg-[#1f1f2c] border border-white/[0.07] flex items-center gap-2 transition-colors"
+              >
+                <button
+                  type="button"
+                  onClick={() => handlePreviewPreset(p.id)}
+                  className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 cursor-pointer"
+                  style={{ backgroundColor: `${p.accent}25`, color: p.accent }}
+                  title="Preview sound"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                </button>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-xs font-medium text-white truncate">{p.name}</p>
+                    {p.pack === 'trahan' && (
+                      <span className="px-1 py-0.2 rounded bg-[#fbbf24]/15 text-[#fbbf24] text-[8px] font-bold uppercase shrink-0">
+                        Trahan
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[10px] text-[#7c7c8e] truncate">
+                    {p.category} • {p.duration.toFixed(1)}s{p.bpm ? ` • ${p.bpm} BPM` : ''}
+                    {p.description ? ` — ${p.description}` : ''}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleAddPreset(p.id, p.name)}
+                  className="p-1.5 rounded-md bg-white/[0.06] hover:bg-[#00e5ff] text-[#c8c8d4] hover:text-[#09090b] transition-colors cursor-pointer"
+                  title="Add to Timeline"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </>
+        )}
 
         {subTab === 'tts' && (
           <div className="space-y-3 text-xs">
