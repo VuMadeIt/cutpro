@@ -20,6 +20,7 @@ import {
 import { useEditorStore } from '@/store/editorStore';
 import { CAPTION_STYLE_PRESETS, createClip } from '@/lib/defaults';
 import { synthesizeAudioPresetWav } from '@/lib/audioSynth';
+import { mediaPool } from '@/lib/mediaPool';
 import {
   type LibraryItem,
   type LibraryItemKind,
@@ -47,6 +48,7 @@ export function LibraryPanel() {
   const previewUrlRef = useRef<string | null>(null);
 
   const playhead = useEditorStore((s) => s.playhead);
+  const tracks = useEditorStore((s) => s.tracks);
   const clips = useEditorStore((s) => s.clips);
   const selectedClipIds = useEditorStore((s) => s.selectedClipIds);
   const addAsset = useEditorStore((s) => s.addAsset);
@@ -54,6 +56,14 @@ export function LibraryPanel() {
   const updateClipText = useEditorStore((s) => s.updateClipText);
   const setKeyframe = useEditorStore((s) => s.setKeyframe);
   const setToast = useEditorStore((s) => s.setToast);
+
+  const resolveTrackId = (preferredId: string, fallbackType: 'video' | 'audio' | 'text') => {
+    return (
+      tracks.find((t) => t.id === preferredId && !t.locked)?.id ??
+      tracks.find((t) => t.type === fallbackType && !t.locked)?.id ??
+      null
+    );
+  };
 
   const refreshLibrary = useCallback(async () => {
     const loaded = await listLibraryItems();
@@ -136,8 +146,17 @@ export function LibraryPanel() {
     }
 
     if (!item.blob) return;
-    const objectUrl = URL.createObjectURL(item.blob);
     const isOverlay = item.kind === 'media-overlay';
+    const targetTrackId = resolveTrackId(
+      isOverlay ? 'track_overlay_1' : 'track_audio_1',
+      isOverlay ? 'video' : 'audio'
+    );
+    if (!targetTrackId) {
+      setToast(`Add or unlock a ${isOverlay ? 'video' : 'audio'} track first`, 'error');
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(item.blob);
     const dur = item.duration ?? (isOverlay ? 4 : 3);
     const asset: MediaAsset = {
       id: `asset-lib-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -154,10 +173,15 @@ export function LibraryPanel() {
       waveformPeaks: item.waveformPeaks,
       createdAt: Date.now(),
     };
+    mediaPool.registerFile(
+      asset.id,
+      new File([item.blob], item.name, { type: asset.mimeType }),
+      objectUrl
+    );
     addAsset(asset);
     addClip(
       createClip({
-        trackId: isOverlay ? 'track_overlay_1' : 'track_audio_1',
+        trackId: targetTrackId,
         type: isOverlay ? 'video' : 'audio',
         name: item.name,
         assetId: asset.id,
@@ -207,25 +231,33 @@ export function LibraryPanel() {
       waveformPeaks: waveform,
       createdAt: Date.now(),
     };
-    addAsset(asset);
-    addClip(
-      createClip({
-        trackId: 'track_audio_1',
-        type: 'audio',
-        name: 'Deadpan Boom',
-        assetId: asset.id,
-        startTime: target.startTime + rel,
-        duration,
-        sourceDuration: duration,
-      })
-    );
+    const audioTrackId = resolveTrackId('track_audio_1', 'audio');
+    if (audioTrackId) {
+      addAsset(asset);
+      addClip(
+        createClip({
+          trackId: audioTrackId,
+          type: 'audio',
+          name: 'Deadpan Boom',
+          assetId: asset.id,
+          startTime: target.startTime + rel,
+          duration,
+          sourceDuration: duration,
+        })
+      );
+    }
     setToast('Added Trahan 1.18× Deadpan Punch-In + Boom SFX', 'success');
   };
 
   const handleDropTrahanStamp = (label: string, text: string, styleKey: 'trahan-counter' | 'trahan-deadpan', y: number) => {
+    const textTrackId = resolveTrackId('track_text_1', 'text');
+    if (!textTrackId) {
+      setToast('Add or unlock a Text track first', 'error');
+      return;
+    }
     const preset = CAPTION_STYLE_PRESETS[styleKey];
     const clip = createClip({
-      trackId: 'track_text_1',
+      trackId: textTrackId,
       type: 'text',
       name: label,
       startTime: playhead,
