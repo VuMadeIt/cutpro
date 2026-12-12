@@ -216,6 +216,7 @@ export function LibraryPanel() {
     setKeyframe(target.id, 'scaleX', Math.min(target.duration, rel + 1.2), 1, 'easeInOut');
     setKeyframe(target.id, 'scaleY', Math.min(target.duration, rel + 1.2), 1, 'easeInOut');
     if (withShake) {
+      setKeyframe(target.id, 'rotation', Math.max(0, rel - 0.05), 0, 'easeOut');
       setKeyframe(target.id, 'rotation', rel, -2.5, 'easeOut');
       setKeyframe(target.id, 'rotation', Math.min(target.duration, rel + 0.14), 2.5, 'easeOut');
       setKeyframe(target.id, 'rotation', Math.min(target.duration, rel + 0.3), 0, 'easeInOut');
